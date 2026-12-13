@@ -13,6 +13,7 @@ app.get('/', (req, res) => {
 
 // Rotas da API
 app.use('/api/boleias', require('./routes/boleiaRoutes'));
+app.use('/api/reservas', require('./routes/reservaRoutes'));
 
 // Rotas que não existem
 app.use((req, res) => {

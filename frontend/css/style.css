@@ -22,6 +22,11 @@
   box-sizing: border-box;
 }
 
+/* O atributo hidden tem de ganhar a regras como .botao { display: inline-flex } */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

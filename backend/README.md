@@ -11,7 +11,7 @@ cp .env.example .env   # no Windows: Copy-Item .env.example .env
 npm run dev
 ```
 
-A API fica em `http://localhost:5000`.
+A app fica em `http://localhost:5000` (o Express serve o `frontend/`) e a API em `http://localhost:5000/api`.
 
 ## Base de dados
 

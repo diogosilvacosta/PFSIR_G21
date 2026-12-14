@@ -3,13 +3,21 @@ const express = require('express');
 const { protect } = require('../middleware/fakeAuth'); // ⚠️ trocar por '../middleware/auth' quando existir
 const { listarBoleias, obterBoleia } = require('../controllers/boleiaController');
 const { criarReserva, listarReservasDaBoleia } = require('../controllers/reservaController');
+const { criarBoleia, minhasBoleias } = require('../controllers/ofertaController');
 
 const router = express.Router();
 
 router.use(protect); // todas as rotas precisam de utilizador autenticado
 
+// Pesquisa e oferta
 router.get('/', listarBoleias);
+router.post('/', criarBoleia);
+router.get('/minhas', minhasBoleias); // tem de vir antes de '/:id', senão "minhas" era tratado como id
+
+// Uma boleia
 router.get('/:id', obterBoleia);
+
+// Reservas de uma boleia
 router.post('/:id/reservas', criarReserva);
 router.get('/:id/reservas', listarReservasDaBoleia);
 

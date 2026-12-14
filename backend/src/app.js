@@ -1,4 +1,5 @@
 // Configuração da aplicação Express (middleware e rotas)
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
@@ -7,7 +8,10 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
 app.use(express.json());
 
-app.get('/', (req, res) => {
+// O frontend (HTML, CSS e JS) é servido pelo mesmo servidor: http://localhost:5000
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
+
+app.get('/api', (req, res) => {
   res.json({ message: 'API BoleIPVC - rede de boleias da comunidade IPVC' });
 });
 

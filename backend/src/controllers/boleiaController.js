@@ -1,0 +1,71 @@
+// Controllers das boleias (ecrã 02 - pesquisa, ecrã 03 - detalhe)
+const mongoose = require('mongoose');
+const Boleia = require('../models/Boleia');
+const Reserva = require('../models/Reserva');
+require('../models/User'); // regista o modelo User para o populate('condutor') funcionar
+const asyncHandler = require('../utils/asyncHandler');
+
+// Campos do condutor que os cartões precisam (nada de email/password)
+const CAMPOS_CONDUTOR = 'nome curso ano avaliacaoMedia boleiasDadas emailVerificado';
+
+// Escapa caracteres especiais para usar texto do utilizador numa RegExp
+// (sem isto, alguém que escreva "(" na pesquisa rebentava a query)
+const escapeRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// GET /api/boleias?origem=Famalicão&destino=ESTG&data=2026-12-14
+// Lista boleias ativas, futuras e com lugares livres, ordenadas pela hora.
+const listarBoleias = asyncHandler(async (req, res) => {
+  const { origem, destino, data } = req.query;
+  const agora = new Date();
+
+  const filtro = { estado: 'ativa', lugaresLivres: { $gt: 0 }, dataHora: { $gte: agora } };
+
+  // Pesquisa parcial e sem distinguir maiúsculas: "fama" encontra "Famalicão"
+  if (origem) filtro['origem.local'] = { $regex: escapeRegex(origem), $options: 'i' };
+  if (destino) filtro['destino.local'] = { $regex: escapeRegex(destino), $options: 'i' };
+
+  // Filtro por dia (formato AAAA-MM-DD): do início ao fim desse dia
+  if (data) {
+    const inicio = new Date(`${data}T00:00:00`);
+    if (Number.isNaN(inicio.getTime())) {
+      return res.status(400).json({ error: 'Data inválida, usa o formato AAAA-MM-DD' });
+    }
+    const fim = new Date(inicio);
+    fim.setDate(fim.getDate() + 1);
+    // Se o dia for hoje, não mostra boleias que já partiram
+    filtro.dataHora = { $gte: inicio > agora ? inicio : agora, $lt: fim };
+  }
+
+  const boleias = await Boleia.find(filtro)
+    .sort({ dataHora: 1 })
+    .limit(50)
+    .populate('condutor', CAMPOS_CONDUTOR);
+
+  res.json(boleias);
+});
+
+// GET /api/boleias/:id
+// Detalhe de uma boleia + lista de passageiros aceites + a reserva do utilizador atual (se tiver)
+const obterBoleia = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Id inválido' });
+
+  const boleia = await Boleia.findById(id).populate('condutor', CAMPOS_CONDUTOR);
+  if (!boleia) return res.status(404).json({ error: 'Boleia não encontrada' });
+
+  const aceites = await Reserva.find({ boleia: id, estado: 'aceite' }).populate('passageiro', 'nome');
+  const minhaReserva = await Reserva.findOne({
+    boleia: id,
+    passageiro: req.user._id,
+    estado: { $in: ['pendente', 'aceite'] },
+  });
+
+  res.json({
+    ...boleia.toObject(),
+    passageiros: aceites.map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
+    minhaReserva, // null se o utilizador ainda não reservou
+    souCondutor: boleia.condutor._id.equals(req.user._id),
+  });
+});
+
+module.exports = { listarBoleias, obterBoleia };

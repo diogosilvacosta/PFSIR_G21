@@ -11,12 +11,26 @@ app.get('/', (req, res) => {
   res.json({ message: 'API BoleIPVC - rede de boleias da comunidade IPVC' });
 });
 
-// As rotas da API entram aqui, por exemplo:
-// app.use('/api/boleias', require('./routes/boleiaRoutes'));
+// Rotas da API
+app.use('/api/boleias', require('./routes/boleiaRoutes'));
+app.use('/api/reservas', require('./routes/reservaRoutes'));
 
 // Rotas que não existem
 app.use((req, res) => {
   res.status(404).json({ error: `Rota não encontrada: ${req.method} ${req.originalUrl}` });
+});
+
+// Tratamento de erros (tem de ter 4 argumentos para o Express o reconhecer)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
+    return res.status(400).json({ error: err.message });
+  }
+  if (err.code === 11000) {
+    return res.status(409).json({ error: 'Já existe um registo igual (ex.: já reservaste esta boleia)' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Erro interno do servidor' });
 });
 
 module.exports = app;

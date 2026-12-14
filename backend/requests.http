@@ -1,0 +1,70 @@
+### Pedidos de teste à API (extensão "REST Client" do VS Code)
+### Carrega em "Send Request" por cima de cada pedido, por ordem.
+### Usa os dados de teste da base de dados em memória.
+
+@api = http://localhost:5000/api
+@diogo = 64b000000000000000000001
+@ana = 64b000000000000000000002
+@ines = 64b000000000000000000004
+
+### 1. Listar boleias (a 2.ª é a da Ana, Famalicão → ESTG)
+# @name lista
+GET {{api}}/boleias
+x-user-id: {{diogo}}
+
+@boleiaId = {{lista.response.body.$[1]._id}}
+
+### 2. Diogo pede 1 lugar na boleia da Ana (fica "pendente")
+# @name reservar
+POST {{api}}/boleias/{{boleiaId}}/reservas
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "lugares": 1 }
+
+@reservaId = {{reservar.response.body._id}}
+
+### 3. Pedir outra vez dá erro 409 (já tem reserva ativa)
+POST {{api}}/boleias/{{boleiaId}}/reservas
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "lugares": 1 }
+
+### 4. Ana não pode reservar a própria boleia (400)
+POST {{api}}/boleias/{{boleiaId}}/reservas
+x-user-id: {{ana}}
+Content-Type: application/json
+
+{}
+
+### 5. Ana (condutora) vê os pedidos
+GET {{api}}/boleias/{{boleiaId}}/reservas
+x-user-id: {{ana}}
+
+### 6. Diogo não pode aceitar, só a condutora (403)
+PATCH {{api}}/reservas/{{reservaId}}/aceitar
+x-user-id: {{diogo}}
+
+### 7. Ana aceita: lugaresLivres passa de 3 para 2
+PATCH {{api}}/reservas/{{reservaId}}/aceitar
+x-user-id: {{ana}}
+
+### 8. Inês pede 3 lugares, mas só há 2 (409)
+POST {{api}}/boleias/{{boleiaId}}/reservas
+x-user-id: {{ines}}
+Content-Type: application/json
+
+{ "lugares": 3 }
+
+### 9. Detalhe da boleia: Diogo aparece em "passageiros"
+GET {{api}}/boleias/{{boleiaId}}
+x-user-id: {{diogo}}
+
+### 10. As reservas do Diogo
+GET {{api}}/reservas/minhas
+x-user-id: {{diogo}}
+
+### 11. Diogo cancela: o lugar volta a ficar livre
+PATCH {{api}}/reservas/{{reservaId}}/cancelar
+x-user-id: {{diogo}}

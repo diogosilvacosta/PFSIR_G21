@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Boleia = require('../models/Boleia');
 const Reserva = require('../models/Reserva');
+const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
 
 // Campos que o condutor pode preencher. Tudo o resto (condutor, lugaresLivres, estado)
@@ -35,6 +36,24 @@ const validarOferta = (dados, { parcial = false } = {}) => {
     return 'As preferências têm de ser uma lista (máximo 10)';
   }
   return null;
+};
+
+// Carrega a boleia e confirma que quem pede é o condutor
+const carregarMinhaBoleia = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400).json({ error: 'Id inválido' });
+    return null;
+  }
+  const boleia = await Boleia.findById(req.params.id);
+  if (!boleia) {
+    res.status(404).json({ error: 'Boleia não encontrada' });
+    return null;
+  }
+  if (!boleia.condutor.equals(req.user._id)) {
+    res.status(403).json({ error: 'Só o condutor pode alterar esta boleia' });
+    return null;
+  }
+  return boleia;
 };
 
 // POST /api/boleias
@@ -71,4 +90,87 @@ const minhasBoleias = asyncHandler(async (req, res) => {
   res.json(boleias.map((b) => ({ ...b, pedidosPendentes: porBoleia.get(String(b._id)) || 0 })));
 });
 
-module.exports = { criarBoleia, minhasBoleias };
+// PATCH /api/boleias/:id  (só o condutor, só boleias ativas)
+// Se mudar o total de lugares, os lugares livres acompanham, sem tirar lugar a quem já foi aceite.
+const editarBoleia = asyncHandler(async (req, res) => {
+  const boleia = await carregarMinhaBoleia(req, res);
+  if (!boleia) return;
+  if (boleia.estado !== 'ativa') {
+    return res.status(400).json({ error: `Não é possível editar uma boleia ${boleia.estado}` });
+  }
+
+  const dados = escolherCampos(req.body);
+  const erro = validarOferta(
+    { ...dados, origem: dados.origem || boleia.origem, destino: dados.destino || boleia.destino },
+    { parcial: true }
+  );
+  if (erro) return res.status(400).json({ error: erro });
+
+  let atual = boleia;
+  if (dados.lugaresTotal !== undefined) {
+    const novoTotal = Number(dados.lugaresTotal);
+    if (!Number.isInteger(novoTotal) || novoTotal < 1 || novoTotal > 8) {
+      return res.status(400).json({ error: 'O número de lugares tem de ser entre 1 e 8' });
+    }
+    // Total e livres mudam juntos numa operação atómica. A condição impede que um
+    // "aceitar" ao mesmo tempo deixe os lugares livres negativos.
+    const diferenca = novoTotal - boleia.lugaresTotal;
+    atual = await Boleia.findOneAndUpdate(
+      { _id: boleia._id, estado: 'ativa', lugaresLivres: { $gte: -diferenca } },
+      { $inc: { lugaresTotal: diferenca, lugaresLivres: diferenca } },
+      { new: true }
+    );
+    if (!atual) {
+      const ocupados = boleia.lugaresTotal - boleia.lugaresLivres;
+      return res.status(409).json({ error: `Já tens ${ocupados} lugar(es) ocupado(s), não podes baixar para ${novoTotal}` });
+    }
+    delete dados.lugaresTotal;
+  }
+
+  Object.assign(atual, dados);
+  if (dados.origem && !dados.origem.hora) atual.origem.hora = atual.dataHora;
+  await atual.save();
+  res.json(atual);
+});
+
+// PATCH /api/boleias/:id/cancelar  (só o condutor)
+// A boleia deixa de aparecer nas pesquisas e os pedidos pendentes/aceites são cancelados.
+const cancelarBoleia = asyncHandler(async (req, res) => {
+  const boleia = await carregarMinhaBoleia(req, res);
+  if (!boleia) return;
+  if (boleia.estado !== 'ativa') {
+    return res.status(400).json({ error: `A boleia já está ${boleia.estado}` });
+  }
+
+  boleia.estado = 'cancelada';
+  await boleia.save();
+  const { modifiedCount } = await Reserva.updateMany(
+    { boleia: boleia._id, estado: { $in: ['pendente', 'aceite'] } },
+    { estado: 'cancelada' }
+  );
+
+  res.json({ boleia, reservasCanceladas: modifiedCount });
+});
+
+// PATCH /api/boleias/:id/concluir  (só o condutor, depois da hora de partida)
+// Marca a viagem como feita: a partir daqui condutor e passageiros podem avaliar-se.
+const concluirBoleia = asyncHandler(async (req, res) => {
+  const boleia = await carregarMinhaBoleia(req, res);
+  if (!boleia) return;
+  if (boleia.estado !== 'ativa') {
+    return res.status(400).json({ error: `A boleia já está ${boleia.estado}` });
+  }
+  if (boleia.dataHora > new Date()) {
+    return res.status(400).json({ error: 'Só podes concluir a boleia depois da hora de partida' });
+  }
+
+  boleia.estado = 'concluida';
+  await boleia.save();
+  // Pedidos que ficaram por responder já não fazem sentido
+  await Reserva.updateMany({ boleia: boleia._id, estado: 'pendente' }, { estado: 'rejeitada' });
+  await User.updateOne({ _id: boleia.condutor }, { $inc: { boleiasDadas: 1 } });
+
+  res.json(boleia);
+});
+
+module.exports = { criarBoleia, minhasBoleias, editarBoleia, cancelarBoleia, concluirBoleia };

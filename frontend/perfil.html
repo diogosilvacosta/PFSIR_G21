@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div class="grelha grelha--lateral">
+      <section>
+        <div id="cabecalho" class="cartao"><p class="vazio">A carregar…</p></div>
+
+        <form id="form-perfil" class="cartao" hidden>
+          <h2>Editar perfil</h2>
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" required minlength="2">
+          </div>
+          <div class="campos campos--2">
+            <div class="campo">
+              <label for="curso">Curso</label>
+              <input id="curso" name="curso">
+            </div>
+            <div class="campo">
+              <label for="ano">Ano</label>
+              <select id="ano" name="ano">
+                <option value="1">1.º</option><option value="2">2.º</option><option value="3">3.º</option>
+                <option value="4">4.º</option><option value="5">5.º</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="bio">Sobre mim <span class="suave" id="bio-contador"></span></label>
+            <textarea id="bio" name="bio" maxlength="280" placeholder="ex.: Faço Braga → Viana todos os dias às 7h30."></textarea>
+          </div>
+          <div class="linha">
+            <button class="botao" type="submit">Guardar</button>
+            <button class="botao botao--secundario" type="button" id="fechar-edicao">Cancelar</button>
+          </div>
+        </form>
+
+      </section>
+
+      <aside>
+        <div id="resumo" class="cartao"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/perfil.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oferecer boleia · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div class="grelha grelha--lateral">
+      <form id="form-boleia" class="cartao" novalidate>
+        <div class="linha linha--entre">
+          <h1 id="titulo-form">Oferecer boleia</h1>
+          <button type="button" id="cancelar-edicao" class="botao botao--secundario botao--pequeno" hidden>Cancelar edição</button>
+        </div>
+
+        <fieldset>
+          <legend>Percurso</legend>
+          <div class="campos campos--2">
+            <div class="campo">
+              <label for="origem">Partida</label>
+              <input id="origem" name="origem" required placeholder="ex.: Famalicão">
+            </div>
+            <div class="campo">
+              <label for="origem-detalhe">Ponto de encontro</label>
+              <input id="origem-detalhe" name="origemDetalhe" placeholder="ex.: Estação CP">
+            </div>
+            <div class="campo">
+              <label for="destino">Chegada</label>
+              <input id="destino" name="destino" required placeholder="ex.: ESTG - Viana do Castelo">
+            </div>
+            <div class="campo">
+              <label for="destino-detalhe">Onde deixas</label>
+              <input id="destino-detalhe" name="destinoDetalhe" placeholder="ex.: Entrada principal">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="paragens">Paragens pelo caminho <span class="suave">(opcional, separadas por vírgulas)</span></label>
+            <input id="paragens" name="paragens" placeholder="ex.: Barcelos, Barroselas">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Viagem</legend>
+          <div class="campos campos--3">
+            <div class="campo">
+              <label for="data-hora">Partida</label>
+              <input id="data-hora" name="dataHora" type="datetime-local" required>
+            </div>
+            <div class="campo">
+              <label for="lugares">Lugares</label>
+              <input id="lugares" name="lugaresTotal" type="number" min="1" max="8" value="3" required>
+            </div>
+            <div class="campo">
+              <label for="preco">Preço por pessoa (€)</label>
+              <input id="preco" name="preco" type="number" min="0" max="50" step="0.5" value="3" required>
+            </div>
+          </div>
+          <div class="campos campos--2">
+            <div class="campo">
+              <label for="viatura">Viatura</label>
+              <input id="viatura" name="viatura" placeholder="ex.: Renault Clio">
+            </div>
+            <div class="campo">
+              <label for="hora-chegada">Chegada prevista <span class="suave">(opcional)</span></label>
+              <input id="hora-chegada" name="horaChegada" type="time">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Preferências</legend>
+          <div class="filtros" id="preferencias">
+            <button type="button" aria-pressed="false">Não fumador</button>
+            <button type="button" aria-pressed="false">Sem animais</button>
+            <button type="button" aria-pressed="false">Música ok</button>
+            <button type="button" aria-pressed="false">Pouca conversa</button>
+            <button type="button" aria-pressed="false">Mala pequena</button>
+          </div>
+        </fieldset>
+
+        <button class="botao" type="submit" id="submeter">Publicar boleia</button>
+      </form>
+
+      <section class="cartao">
+        <h2>As minhas boleias</h2>
+        <div class="filtros" id="filtro-estado">
+          <button type="button" data-estado="ativa" aria-pressed="true">Ativas</button>
+          <button type="button" data-estado="concluida" aria-pressed="false">Feitas</button>
+          <button type="button" data-estado="cancelada" aria-pressed="false">Canceladas</button>
+        </div>
+        <ul id="minhas" class="lista"><li class="suave">A carregar…</li></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/oferecer.js"></script>
+</body>
+</html>

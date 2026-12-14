@@ -10,6 +10,7 @@ const {
   cancelarBoleia,
   concluirBoleia,
 } = require('../controllers/ofertaController');
+const { criarAvaliacao } = require('../controllers/avaliacaoController');
 
 const router = express.Router();
 
@@ -26,8 +27,9 @@ router.patch('/:id', editarBoleia);
 router.patch('/:id/cancelar', cancelarBoleia);
 router.patch('/:id/concluir', concluirBoleia);
 
-// Reservas de uma boleia
+// Reservas e avaliações de uma boleia
 router.post('/:id/reservas', criarReserva);
 router.get('/:id/reservas', listarReservasDaBoleia);
+router.post('/:id/avaliacoes', criarAvaliacao);
 
 module.exports = router;

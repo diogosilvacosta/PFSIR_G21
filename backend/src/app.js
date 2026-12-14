@@ -14,6 +14,7 @@ app.get('/', (req, res) => {
 // Rotas da API
 app.use('/api/boleias', require('./routes/boleiaRoutes'));
 app.use('/api/reservas', require('./routes/reservaRoutes'));
+app.use('/api/avaliacoes', require('./routes/avaliacaoRoutes'));
 
 // Rotas que não existem
 app.use((req, res) => {
@@ -27,7 +28,7 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ error: err.message });
   }
   if (err.code === 11000) {
-    return res.status(409).json({ error: 'Já existe um registo igual (ex.: já reservaste esta boleia)' });
+    return res.status(409).json({ error: 'Já existe um registo igual (ex.: já reservaste ou já avaliaste)' });
   }
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });

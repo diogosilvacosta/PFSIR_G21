@@ -68,3 +68,122 @@ x-user-id: {{diogo}}
 ### 11. Diogo cancela: o lugar volta a ficar livre
 PATCH {{api}}/reservas/{{reservaId}}/cancelar
 x-user-id: {{diogo}}
+
+### ─────────────────────────────────────────────────────────────
+### Ecrã 04 - Oferecer boleia (o Diogo é o condutor)
+### ─────────────────────────────────────────────────────────────
+
+### 12. Diogo oferece uma boleia Braga → ESTG (Barcelos pelo meio)
+# @name oferecer
+POST {{api}}/boleias
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{
+  "origem": { "local": "Braga", "detalhe": "Rodoviária" },
+  "destino": { "local": "ESTG - Viana do Castelo", "detalhe": "Entrada principal" },
+  "paragens": [{ "local": "Barcelos" }],
+  "dataHora": "2030-01-15T07:20:00",
+  "lugaresTotal": 3,
+  "preco": 4,
+  "viatura": "Peugeot 208",
+  "preferencias": ["Não fumador", "Música ok"]
+}
+
+@minhaBoleia = {{oferecer.response.body._id}}
+
+### 13. Data no passado dá erro 400
+POST {{api}}/boleias
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "origem": { "local": "Braga" }, "destino": { "local": "ESTG" }, "dataHora": "2020-01-01T08:00:00", "lugaresTotal": 3, "preco": 4 }
+
+### 14. As boleias que o Diogo ofereceu (com nº de pedidos pendentes)
+GET {{api}}/boleias/minhas
+x-user-id: {{diogo}}
+
+### 15. Ana pede 2 lugares na boleia do Diogo
+# @name pedidoAna
+POST {{api}}/boleias/{{minhaBoleia}}/reservas
+x-user-id: {{ana}}
+Content-Type: application/json
+
+{ "lugares": 2 }
+
+### 16. Diogo aceita (fica 1 lugar livre)
+PATCH {{api}}/reservas/{{pedidoAna.response.body._id}}/aceitar
+x-user-id: {{diogo}}
+
+### 17. Baixar para 1 lugar dá 409 (já há 2 ocupados)
+PATCH {{api}}/boleias/{{minhaBoleia}}
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "lugaresTotal": 1 }
+
+### 18. Subir para 4 lugares e mudar o preço (lugares livres passam a 2)
+PATCH {{api}}/boleias/{{minhaBoleia}}
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "lugaresTotal": 4, "preco": 3.5 }
+
+### 19. A Ana não pode editar a boleia do Diogo (403)
+PATCH {{api}}/boleias/{{minhaBoleia}}
+x-user-id: {{ana}}
+Content-Type: application/json
+
+{ "preco": 0 }
+
+### 20. Concluir antes da hora de partida dá 400
+PATCH {{api}}/boleias/{{minhaBoleia}}/concluir
+x-user-id: {{diogo}}
+
+### 21. Diogo cancela: a reserva da Ana passa a "cancelada"
+PATCH {{api}}/boleias/{{minhaBoleia}}/cancelar
+x-user-id: {{diogo}}
+
+### ─────────────────────────────────────────────────────────────
+### Ecrã 06 - Perfil e avaliações
+### ─────────────────────────────────────────────────────────────
+
+### 22. O meu perfil (Diogo): média, estatísticas e últimas avaliações
+GET {{api}}/users/eu
+x-user-id: {{diogo}}
+
+### 23. Editar o perfil (o email e a média não se alteram aqui)
+PATCH {{api}}/users/eu
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "bio": "Braga → Viana às 7h20, de segunda a sexta.", "ano": 3 }
+
+### 24. Perfil público da Ana (sem email)
+GET {{api}}/users/{{ana}}
+x-user-id: {{diogo}}
+
+### 25. O que o Diogo ainda tem para avaliar (a boleia de ontem com a Ana)
+# @name pendentes
+GET {{api}}/avaliacoes/pendentes
+x-user-id: {{diogo}}
+
+@boleiaConcluida = {{pendentes.response.body.$[0].boleia._id}}
+
+### 26. Diogo avalia a Ana com 5 estrelas
+POST {{api}}/boleias/{{boleiaConcluida}}/avaliacoes
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "avaliado": "{{ana}}", "estrelas": 5, "comentario": "Muito pontual, recomendo!" }
+
+### 27. Avaliar outra vez dá 409
+POST {{api}}/boleias/{{boleiaConcluida}}/avaliacoes
+x-user-id: {{diogo}}
+Content-Type: application/json
+
+{ "avaliado": "{{ana}}", "estrelas": 1 }
+
+### 28. Todas as avaliações que a Ana recebeu como condutora
+GET {{api}}/users/{{ana}}/avaliacoes?papel=condutor
+x-user-id: {{diogo}}

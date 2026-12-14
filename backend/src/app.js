@@ -14,6 +14,7 @@ app.get('/', (req, res) => {
 // Rotas da API
 app.use('/api/boleias', require('./routes/boleiaRoutes'));
 app.use('/api/reservas', require('./routes/reservaRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/avaliacoes', require('./routes/avaliacaoRoutes'));
 
 // Rotas que não existem

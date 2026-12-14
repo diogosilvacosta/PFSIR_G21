@@ -45,10 +45,27 @@
           </div>
         </form>
 
+        <div class="cartao">
+          <div class="linha linha--entre">
+            <h2>Avaliações</h2>
+            <div class="filtros" id="filtro-papel" style="margin:0">
+              <button type="button" data-papel="" aria-pressed="true">Todas</button>
+              <button type="button" data-papel="condutor" aria-pressed="false">Como condutor</button>
+              <button type="button" data-papel="passageiro" aria-pressed="false">Como passageiro</button>
+            </div>
+          </div>
+          <ul id="avaliacoes" class="lista"></ul>
+          <button id="mais" class="botao botao--secundario" type="button" hidden>Ver mais</button>
+        </div>
       </section>
 
       <aside>
         <div id="resumo" class="cartao"></div>
+        <div id="caixa-pendentes" class="cartao" hidden>
+          <h2>Por avaliar</h2>
+          <p class="suave">Viagens já feitas onde ainda não deixaste avaliação.</p>
+          <div id="pendentes"></div>
+        </div>
       </aside>
     </div>
   </main>
@@ -56,5 +73,6 @@
   <script src="js/api.js"></script>
   <script src="js/componentes.js"></script>
   <script src="js/perfil.js"></script>
+  <script src="js/avaliacoes.js"></script>
 </body>
 </html>

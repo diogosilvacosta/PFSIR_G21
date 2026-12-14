@@ -489,3 +489,23 @@ legend {
   height: 100%;
   background: var(--estrela);
 }
+
+/* Escolher estrelas (1 a 5) com botões */
+.escolher-estrelas {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.escolher-estrelas button {
+  font-size: 1.6rem;
+  line-height: 1;
+  padding: 0 0.1rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #c9cfcc;
+}
+
+.escolher-estrelas button.ativa {
+  color: var(--estrela);
+}

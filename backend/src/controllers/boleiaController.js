@@ -66,7 +66,10 @@ const obterBoleia = asyncHandler(async (req, res) => {
 
   res.json({
     ...boleia.toObject(),
-    passageiros: aceites.map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
+    // Ignora reservas de utilizadores que já foram apagados (o populate devolve null)
+    passageiros: aceites
+      .filter((r) => r.passageiro)
+      .map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
     minhaReserva, // null se o utilizador ainda não reservou
     souCondutor: boleia.condutor._id.equals(req.user._id),
   });

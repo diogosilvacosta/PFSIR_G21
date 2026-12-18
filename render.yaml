@@ -1,0 +1,28 @@
+# Deploy no Render (https://render.com) a partir deste repositório
+# O Express serve a API, o frontend e o Socket.IO no mesmo endereço.
+services:
+  - type: web
+    name: boleipvc
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: USE_MEMORY_DB
+        value: "false"
+      # Connection string do Atlas: preenchida à mão no painel do Render (não vai para o Git)
+      - key: MONGO_URI
+        sync: false
+      # O Render gera um segredo aleatório para assinar os tokens
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        value: "*"

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mensagens · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <h1>Mensagens</h1>
+    <p id="aviso" class="aviso aviso--erro" hidden></p>
+
+    <div class="chat" id="chat">
+      <aside class="cartao chat__conversas">
+        <h2>Conversas</h2>
+        <p class="suave">Uma por boleia, com o condutor e os passageiros.</p>
+        <ul class="lista" id="conversas"><li class="suave">A carregar…</li></ul>
+      </aside>
+
+      <section class="cartao chat__janela" id="janela" aria-live="polite">
+        <p class="vazio" id="sem-conversa">Escolhe uma conversa.</p>
+
+        <div id="conversa" hidden>
+          <div class="chat__cabecalho">
+            <button type="button" class="botao botao--secundario botao--pequeno chat__voltar" id="voltar">← Conversas</button>
+            <div>
+              <h2 id="titulo-conversa"></h2>
+              <p class="suave" id="subtitulo-conversa"></p>
+            </div>
+          </div>
+
+          <div class="chat__mensagens" id="mensagens">
+            <button type="button" class="ligacao chat__mais" id="mais" hidden>Ver mensagens anteriores</button>
+            <ol class="chat__lista" id="lista-mensagens"></ol>
+          </div>
+          <p class="suave chat__escrever" id="a-escrever" hidden></p>
+
+          <form class="chat__form" id="form-mensagem">
+            <label for="texto" class="visualmente-escondido">Mensagem</label>
+            <textarea id="texto" name="texto" rows="1" maxlength="1000" placeholder="Escreve uma mensagem…" required></textarea>
+            <button class="botao" type="submit">Enviar</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/tempo-real.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

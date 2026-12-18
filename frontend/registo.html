@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main class="entrar">
+    <section class="cartao entrar__cartao">
+      <h1>Criar conta</h1>
+      <p class="suave">Só para estudantes, docentes e funcionários do IPVC.</p>
+
+      <p id="aviso" class="aviso aviso--erro" hidden></p>
+
+      <form id="form-registo" novalidate>
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" autocomplete="name" minlength="2" maxlength="80" required>
+        </div>
+        <div class="campo">
+          <label for="email">Email do IPVC</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="nome@ipvc.pt" required>
+        </div>
+        <div class="campos campos--2">
+          <div class="campo">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="campo">
+            <label for="password2">Repetir password</label>
+            <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="tipo">Sou</label>
+          <select id="tipo" name="tipo">
+            <option value="estudante">Estudante</option>
+            <option value="docente">Docente</option>
+            <option value="funcionario">Funcionário</option>
+          </select>
+        </div>
+        <div class="campos campos--2" id="campos-estudante">
+          <div class="campo">
+            <label for="curso">Curso <span class="suave">(opcional)</span></label>
+            <input id="curso" name="curso" placeholder="ex.: Engenharia Informática">
+          </div>
+          <div class="campo">
+            <label for="ano">Ano</label>
+            <select id="ano" name="ano">
+              <option value="">—</option>
+              <option value="1">1.º</option><option value="2">2.º</option><option value="3">3.º</option>
+              <option value="4">4.º</option><option value="5">5.º</option>
+            </select>
+          </div>
+        </div>
+        <button class="botao entrar__botao" type="submit">Criar conta</button>
+      </form>
+
+      <p class="entrar__rodape">Já tens conta? <a href="login.html">Entra</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/entrar.js"></script>
+</body>
+</html>

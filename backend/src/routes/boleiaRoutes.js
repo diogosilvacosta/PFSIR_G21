@@ -1,6 +1,6 @@
 // Rotas /api/boleias
 const express = require('express');
-const { protect } = require('../middleware/fakeAuth'); // ⚠️ trocar por '../middleware/auth' quando existir
+const { protect } = require('../middleware/auth');
 const { listarBoleias, obterBoleia } = require('../controllers/boleiaController');
 const { criarReserva, listarReservasDaBoleia } = require('../controllers/reservaController');
 const {

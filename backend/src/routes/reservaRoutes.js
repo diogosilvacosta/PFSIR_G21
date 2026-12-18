@@ -1,6 +1,6 @@
 // Rotas /api/reservas
 const express = require('express');
-const { protect } = require('../middleware/fakeAuth'); // ⚠️ trocar por '../middleware/auth' quando existir
+const { protect } = require('../middleware/auth');
 const {
   minhasReservas,
   aceitarReserva,

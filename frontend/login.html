@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main class="entrar">
+    <section class="cartao entrar__cartao">
+      <h1>Entrar</h1>
+      <p class="suave">Boleias entre a comunidade IPVC. Entra com o teu email institucional.</p>
+
+      <p id="aviso" class="aviso aviso--erro" hidden></p>
+
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="email">Email do IPVC</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="nome@ipvc.pt" required>
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="botao entrar__botao" type="submit">Entrar</button>
+      </form>
+
+      <p class="entrar__rodape">Ainda não tens conta? <a href="registo.html">Cria uma</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/entrar.js"></script>
+</body>
+</html>

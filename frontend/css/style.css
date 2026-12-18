@@ -515,3 +515,57 @@ legend {
 .escolher-estrelas button.ativa {
   color: var(--estrela);
 }
+
+/* ---------- Login e registo (ecrã 01) ---------- */
+
+.entrar {
+  max-width: 440px;
+  padding-top: 2.5rem;
+}
+
+.entrar__cartao {
+  padding: 1.5rem;
+}
+
+.entrar__botao {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.entrar__rodape {
+  text-align: center;
+  margin: 1rem 0 0;
+  color: var(--texto-suave);
+}
+
+/* Utilizador com sessão no topo */
+.topo__eu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.avatar--mini {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.topo__sair {
+  font: inherit;
+  font-size: 0.85rem;
+  color: #fff;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+
+.topo__sair:hover {
+  background: rgba(255, 255, 255, 0.15);
+}

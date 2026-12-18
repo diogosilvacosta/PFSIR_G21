@@ -17,13 +17,14 @@ e abrir `http://localhost:5000`.
 
 | Página | Ecrã | O que faz |
 |---|---|---|
+| `login.html` / `registo.html` | 01 - Registo e login | Entrar e criar conta (só emails do IPVC) |
 | `index.html` | 02 - Página principal | Pesquisa por origem, destino e dia (Hoje, Amanhã ou outra data) |
 | `boleia.html?id=` | 03 - Reservar boleia | Detalhe, pedir lugar, cancelar; o condutor aceita ou rejeita os pedidos |
 | `oferecer.html` | 04 - Oferecer boleia | Publicar, editar, cancelar e marcar como feita; lista das minhas boleias |
 | `reservas.html` | - | As minhas reservas como passageiro |
 | `perfil.html?id=` | 06 - Perfil e avaliações | Perfil, estatísticas, editar o meu perfil, avaliações recebidas e avaliar |
 
-Os ecrãs 01 (registo e login) e 05 (chat) ainda não estão feitos.
+O ecrã 05 (chat) ainda não está feito.
 
 ## Estrutura
 
@@ -36,8 +37,9 @@ frontend/
     └── <página>.js      ← código de cada página
 ```
 
-## Utilizador "autenticado" (temporário)
+## Sessão
 
-Enquanto não há login, escolhe-se no topo da página com que utilizador de teste se está a usar
-a app (Diogo, Ana, Rui ou Inês). O id vai no cabeçalho `x-user-id` de cada pedido
-(ver `js/api.js`). Quando o login existir, isto passa a ser o token JWT.
+Depois do login, o token JWT e o nome do utilizador ficam no `localStorage` e o token vai no
+cabeçalho `Authorization` de cada pedido (ver `js/api.js`). As páginas da app sem sessão
+mandam para o `login.html` e, depois de entrar, volta-se à página onde se estava.
+Se o token expirar, a API responde 401 e a app volta ao login.

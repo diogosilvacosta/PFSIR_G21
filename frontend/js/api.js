@@ -4,43 +4,58 @@
 // A API e o frontend são servidos pelo mesmo servidor Express, por isso basta o caminho.
 const API = '/api';
 
-// ⚠️ TEMPORÁRIO - enquanto não há login (ecrã 01), escolhe-se no topo um dos utilizadores
-// de teste da base de dados em memória. O id vai no cabeçalho x-user-id de cada pedido.
-// Quando houver login, isto passa a ser o token JWT guardado depois de entrar.
-const UTILIZADORES_TESTE = [
-  { id: '64b000000000000000000001', nome: 'Diogo Silva' },
-  { id: '64b000000000000000000002', nome: 'Ana Martins' },
-  { id: '64b000000000000000000003', nome: 'Rui Costa' },
-  { id: '64b000000000000000000004', nome: 'Inês Ferreira' },
-];
-const CHAVE_UTILIZADOR = 'boleipvc.utilizador';
+// ---------- Sessão ----------
+// Depois do login (ecrã 01) o token JWT e o utilizador ficam guardados no browser.
+// O token vai no cabeçalho Authorization de cada pedido à API.
+const CHAVE_SESSAO = 'boleipvc.sessao';
+const PAGINAS_PUBLICAS = ['login.html', 'registo.html'];
 
-function utilizadorAtual() {
+function lerSessao() {
   try {
-    const guardado = localStorage.getItem(CHAVE_UTILIZADOR);
-    if (UTILIZADORES_TESTE.some((u) => u.id === guardado)) return guardado;
+    const sessao = JSON.parse(localStorage.getItem(CHAVE_SESSAO));
+    return sessao && sessao.token ? sessao : null;
   } catch {
-    // localStorage pode não estar disponível (ex.: modo privado); usa o primeiro
+    return null; // sem localStorage (ex.: modo privado) ou dados estragados
   }
-  return UTILIZADORES_TESTE[0].id;
 }
 
-function mudarUtilizador(id) {
+function guardarSessao({ token, user }) {
   try {
-    localStorage.setItem(CHAVE_UTILIZADOR, id);
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token, user: { _id: user._id, nome: user.nome } }));
   } catch {
-    // sem localStorage a escolha só dura até recarregar
+    // sem localStorage a sessão não sobrevive a recarregar a página
   }
-  location.reload();
 }
+
+function terminarSessao() {
+  try {
+    localStorage.removeItem(CHAVE_SESSAO);
+  } catch {
+    // nada a fazer
+  }
+  location.href = 'login.html';
+}
+
+// Id do utilizador com sessão iniciada (ou null)
+const idUtilizadorAtual = () => lerSessao()?.user._id ?? null;
+
+const paginaAtual = () => location.pathname.split('/').pop() || 'index.html';
+
+// Vai para o login guardando a página onde estava, para voltar lá depois de entrar
+function irParaLogin() {
+  const voltar = encodeURIComponent(paginaAtual() + location.search);
+  location.replace(`login.html?voltar=${voltar}`);
+}
+
+// As páginas da app só abrem com sessão iniciada
+if (!lerSessao() && !PAGINAS_PUBLICAS.includes(paginaAtual())) irParaLogin();
 
 // Faz um pedido à API e devolve o JSON. Se a resposta for um erro, lança um Error
 // com a mensagem que o backend enviou em { error }.
 async function api(caminho, { metodo = 'GET', corpo } = {}) {
-  const opcoes = {
-    method: metodo,
-    headers: { 'x-user-id': utilizadorAtual() },
-  };
+  const sessao = lerSessao();
+  const opcoes = { method: metodo, headers: {} };
+  if (sessao) opcoes.headers.Authorization = `Bearer ${sessao.token}`;
   if (corpo !== undefined) {
     opcoes.headers['Content-Type'] = 'application/json';
     opcoes.body = JSON.stringify(corpo);
@@ -54,6 +69,15 @@ async function api(caminho, { metodo = 'GET', corpo } = {}) {
   }
 
   const dados = await resposta.json().catch(() => ({}));
+  // Token expirado ou inválido: limpa a sessão e volta ao login (menos no próprio login)
+  if (resposta.status === 401 && sessao && !caminho.startsWith('/auth/')) {
+    try {
+      localStorage.removeItem(CHAVE_SESSAO);
+    } catch {
+      // nada a fazer
+    }
+    irParaLogin();
+  }
   if (!resposta.ok) throw new Error(dados.error || `Erro ${resposta.status}`);
   return dados;
 }
@@ -144,26 +168,32 @@ const PAGINAS = [
 function montarTopo() {
   const topo = document.getElementById('topo');
   if (!topo) return;
-  const atual = location.pathname.split('/').pop() || 'index.html';
+  const sessao = lerSessao();
+
+  // Login e registo: só a marca, sem navegação
+  if (!sessao || PAGINAS_PUBLICAS.includes(paginaAtual())) {
+    topo.innerHTML = `
+      <div class="topo__conteudo">
+        <a class="topo__marca" href="index.html">BoleIPVC</a>
+      </div>`;
+    return;
+  }
 
   const links = PAGINAS.map(
-    (p) => `<a href="${p.href}"${p.href === atual ? ' aria-current="page"' : ''}>${p.nome}</a>`
-  ).join('');
-  const opcoes = UTILIZADORES_TESTE.map(
-    (u) => `<option value="${u.id}"${u.id === utilizadorAtual() ? ' selected' : ''}>${esc(u.nome)}</option>`
+    (p) => `<a href="${p.href}"${p.href === paginaAtual() ? ' aria-current="page"' : ''}>${p.nome}</a>`
   ).join('');
 
   topo.innerHTML = `
     <div class="topo__conteudo">
       <a class="topo__marca" href="index.html">BoleIPVC</a>
       <nav class="topo__nav" aria-label="Navegação principal">${links}</nav>
-      <label class="topo__utilizador" title="Temporário até haver login">
-        <span>A usar como</span>
-        <select id="escolher-utilizador">${opcoes}</select>
-      </label>
+      <div class="topo__utilizador">
+        <a class="topo__eu" href="perfil.html"><span class="avatar avatar--mini">${iniciais(sessao.user.nome)}</span>${esc(sessao.user.nome)}</a>
+        <button type="button" class="topo__sair" id="sair">Sair</button>
+      </div>
     </div>`;
 
-  document.getElementById('escolher-utilizador').addEventListener('change', (e) => mudarUtilizador(e.target.value));
+  document.getElementById('sair').addEventListener('click', terminarSessao);
 }
 
 document.addEventListener('DOMContentLoaded', montarTopo);

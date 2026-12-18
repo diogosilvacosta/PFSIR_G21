@@ -23,14 +23,14 @@ A app fica em `http://localhost:5000` (o Express serve o `frontend/`) e a API em
   - Para pôr os dados de teste no Atlas: `npm run seed -- --confirmar` (apaga as boleias, reservas e avaliações que lá estiverem).
   - O Atlas só aceita ligações de IPs autorizados: se der erro de ligação, adiciona o teu IP em **Network Access**.
 
-Utilizadores de teste (ids fixos, para usar no `FAKE_USER_ID` ou no cabeçalho `x-user-id`):
+Utilizadores de teste (a password de todos é `boleipvc123`):
 
-| Nome | Id | Papel nos dados de teste |
+| Nome | Email | Papel nos dados de teste |
 |---|---|---|
-| Diogo Silva | `64b000000000000000000001` | passageiro |
-| Ana Martins | `64b000000000000000000002` | condutora |
-| Rui Costa | `64b000000000000000000003` | condutor |
-| Inês Ferreira | `64b000000000000000000004` | condutora |
+| Diogo Silva | `diogo@teste.ipvc.pt` | passageiro |
+| Ana Martins | `ana@teste.ipvc.pt` | condutora |
+| Rui Costa | `rui@teste.ipvc.pt` | condutor |
+| Inês Ferreira | `ines@teste.ipvc.pt` | condutora |
 
 ## Estrutura
 
@@ -41,19 +41,30 @@ backend/
 └── src/
     ├── app.js           ← Express, middleware, rotas e tratamento de erros
     ├── config/          ← ligação ao MongoDB e dados de teste
-    ├── models/          ← Boleia, Reserva, Avaliacao (e User temporário)
+    ├── models/          ← User, Boleia, Reserva, Avaliacao
     ├── controllers/     ← lógica de cada rota
     ├── routes/          ← definição dos endpoints
-    ├── middleware/      ← fakeAuth (temporário, até haver login com JWT)
-    └── utils/           ← asyncHandler, recalcularMedia
+    ├── middleware/      ← auth (valida o token JWT)
+    └── utils/           ← asyncHandler, recalcularMedia, token (JWT)
 ```
 
 O ficheiro `.env` não vai para o Git.
 
 ## Endpoints
 
-Enquanto não há login, o utilizador "autenticado" vem do cabeçalho `x-user-id`
-ou da variável `FAKE_USER_ID` do `.env` (ver `src/middleware/fakeAuth.js`).
+### Autenticação (ecrã 01)
+
+Todas as rotas, menos registo e login, precisam do cabeçalho `Authorization: Bearer <token>`.
+O token é dado no registo e no login e dura 7 dias (`JWT_EXPIRES_IN`). As passwords são guardadas
+com hash (bcrypt) e só se aceitam emails do IPVC (`...@ipvc.pt` ou `...@escola.ipvc.pt`).
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/auth/registo` | Criar conta (`nome`, `email`, `password` com 8+ caracteres, `tipo`, `curso`, `ano`). Devolve `{ token, user }` |
+| POST | `/api/auth/login` | Entrar (`email`, `password`). Devolve `{ token, user }` |
+| GET | `/api/auth/eu` | O utilizador do token |
+
+### Pesquisar e reservar (ecrãs 02 e 03)
 
 | Método | Rota | Descrição |
 |---|---|---|

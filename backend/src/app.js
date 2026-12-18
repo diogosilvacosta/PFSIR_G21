@@ -16,6 +16,7 @@ app.get('/api', (req, res) => {
 });
 
 // Rotas da API
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/boleias', require('./routes/boleiaRoutes'));
 app.use('/api/reservas', require('./routes/reservaRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));

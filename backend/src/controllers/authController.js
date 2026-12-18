@@ -35,8 +35,9 @@ const login = asyncHandler(async (req, res) => {
   if (!email || !password) return res.status(400).json({ error: 'Indica o email e a password' });
 
   const user = await User.findOne({ email }).select('+password');
-  // A mesma mensagem nos dois casos, para não revelar que emails estão registados
-  if (!user || !(await user.passwordCorreta(password))) {
+  // A mesma mensagem nos dois casos, para não revelar que emails estão registados.
+  // Contas antigas sem password (criadas antes do login existir) também não entram.
+  if (!user || !user.password || !(await user.passwordCorreta(password))) {
     return res.status(401).json({ error: 'Email ou password errados' });
   }
 

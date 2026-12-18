@@ -1,23 +1,66 @@
 ### Pedidos de teste à API (extensão "REST Client" do VS Code)
 ### Carrega em "Send Request" por cima de cada pedido, por ordem.
-### Usa os dados de teste da base de dados em memória.
+### Usa os dados de teste da base de dados em memória (password de todos: boleipvc123).
 
 @api = http://localhost:5000/api
-@diogo = 64b000000000000000000001
-@ana = 64b000000000000000000002
-@ines = 64b000000000000000000004
+
+### 0a. Sem token a API responde 401
+GET {{api}}/boleias
+
+### 0b. Login do Diogo (o token fica em {{diogo}})
+# @name loginDiogo
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "diogo@teste.ipvc.pt", "password": "boleipvc123" }
+
+@diogo = {{loginDiogo.response.body.token}}
+
+### 0c. Login da Ana
+# @name loginAna
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@teste.ipvc.pt", "password": "boleipvc123" }
+
+@ana = {{loginAna.response.body.token}}
+
+### 0d. Login da Inês
+# @name loginInes
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ines@teste.ipvc.pt", "password": "boleipvc123" }
+
+@ines = {{loginInes.response.body.token}}
+
+### 0e. Password errada (401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "diogo@teste.ipvc.pt", "password": "errada123" }
+
+### 0f. Registo com email que não é do IPVC (400)
+POST {{api}}/auth/registo
+Content-Type: application/json
+
+{ "nome": "Teste", "email": "teste@gmail.com", "password": "12345678" }
+
+### 0g. Quem sou eu (com o token do Diogo)
+GET {{api}}/auth/eu
+Authorization: Bearer {{diogo}}
 
 ### 1. Listar boleias (a 2.ª é a da Ana, Famalicão → ESTG)
 # @name lista
 GET {{api}}/boleias
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 @boleiaId = {{lista.response.body.$[1]._id}}
 
 ### 2. Diogo pede 1 lugar na boleia da Ana (fica "pendente")
 # @name reservar
 POST {{api}}/boleias/{{boleiaId}}/reservas
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "lugares": 1 }
@@ -26,48 +69,48 @@ Content-Type: application/json
 
 ### 3. Pedir outra vez dá erro 409 (já tem reserva ativa)
 POST {{api}}/boleias/{{boleiaId}}/reservas
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "lugares": 1 }
 
 ### 4. Ana não pode reservar a própria boleia (400)
 POST {{api}}/boleias/{{boleiaId}}/reservas
-x-user-id: {{ana}}
+Authorization: Bearer {{ana}}
 Content-Type: application/json
 
 {}
 
 ### 5. Ana (condutora) vê os pedidos
 GET {{api}}/boleias/{{boleiaId}}/reservas
-x-user-id: {{ana}}
+Authorization: Bearer {{ana}}
 
 ### 6. Diogo não pode aceitar, só a condutora (403)
 PATCH {{api}}/reservas/{{reservaId}}/aceitar
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 7. Ana aceita: lugaresLivres passa de 3 para 2
 PATCH {{api}}/reservas/{{reservaId}}/aceitar
-x-user-id: {{ana}}
+Authorization: Bearer {{ana}}
 
 ### 8. Inês pede 3 lugares, mas só há 2 (409)
 POST {{api}}/boleias/{{boleiaId}}/reservas
-x-user-id: {{ines}}
+Authorization: Bearer {{ines}}
 Content-Type: application/json
 
 { "lugares": 3 }
 
 ### 9. Detalhe da boleia: Diogo aparece em "passageiros"
 GET {{api}}/boleias/{{boleiaId}}
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 10. As reservas do Diogo
 GET {{api}}/reservas/minhas
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 11. Diogo cancela: o lugar volta a ficar livre
 PATCH {{api}}/reservas/{{reservaId}}/cancelar
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### ─────────────────────────────────────────────────────────────
 ### Ecrã 04 - Oferecer boleia (o Diogo é o condutor)
@@ -76,7 +119,7 @@ x-user-id: {{diogo}}
 ### 12. Diogo oferece uma boleia Braga → ESTG (Barcelos pelo meio)
 # @name oferecer
 POST {{api}}/boleias
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 {
@@ -94,55 +137,55 @@ Content-Type: application/json
 
 ### 13. Data no passado dá erro 400
 POST {{api}}/boleias
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "origem": { "local": "Braga" }, "destino": { "local": "ESTG" }, "dataHora": "2020-01-01T08:00:00", "lugaresTotal": 3, "preco": 4 }
 
 ### 14. As boleias que o Diogo ofereceu (com nº de pedidos pendentes)
 GET {{api}}/boleias/minhas
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 15. Ana pede 2 lugares na boleia do Diogo
 # @name pedidoAna
 POST {{api}}/boleias/{{minhaBoleia}}/reservas
-x-user-id: {{ana}}
+Authorization: Bearer {{ana}}
 Content-Type: application/json
 
 { "lugares": 2 }
 
 ### 16. Diogo aceita (fica 1 lugar livre)
 PATCH {{api}}/reservas/{{pedidoAna.response.body._id}}/aceitar
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 17. Baixar para 1 lugar dá 409 (já há 2 ocupados)
 PATCH {{api}}/boleias/{{minhaBoleia}}
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "lugaresTotal": 1 }
 
 ### 18. Subir para 4 lugares e mudar o preço (lugares livres passam a 2)
 PATCH {{api}}/boleias/{{minhaBoleia}}
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "lugaresTotal": 4, "preco": 3.5 }
 
 ### 19. A Ana não pode editar a boleia do Diogo (403)
 PATCH {{api}}/boleias/{{minhaBoleia}}
-x-user-id: {{ana}}
+Authorization: Bearer {{ana}}
 Content-Type: application/json
 
 { "preco": 0 }
 
 ### 20. Concluir antes da hora de partida dá 400
 PATCH {{api}}/boleias/{{minhaBoleia}}/concluir
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 21. Diogo cancela: a reserva da Ana passa a "cancelada"
 PATCH {{api}}/boleias/{{minhaBoleia}}/cancelar
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### ─────────────────────────────────────────────────────────────
 ### Ecrã 06 - Perfil e avaliações
@@ -150,40 +193,40 @@ x-user-id: {{diogo}}
 
 ### 22. O meu perfil (Diogo): média, estatísticas e últimas avaliações
 GET {{api}}/users/eu
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 23. Editar o perfil (o email e a média não se alteram aqui)
 PATCH {{api}}/users/eu
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "bio": "Braga → Viana às 7h20, de segunda a sexta.", "ano": 3 }
 
 ### 24. Perfil público da Ana (sem email)
 GET {{api}}/users/{{ana}}
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 ### 25. O que o Diogo ainda tem para avaliar (a boleia de ontem com a Ana)
 # @name pendentes
 GET {{api}}/avaliacoes/pendentes
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 
 @boleiaConcluida = {{pendentes.response.body.$[0].boleia._id}}
 
 ### 26. Diogo avalia a Ana com 5 estrelas
 POST {{api}}/boleias/{{boleiaConcluida}}/avaliacoes
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "avaliado": "{{ana}}", "estrelas": 5, "comentario": "Muito pontual, recomendo!" }
 
 ### 27. Avaliar outra vez dá 409
 POST {{api}}/boleias/{{boleiaConcluida}}/avaliacoes
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}
 Content-Type: application/json
 
 { "avaliado": "{{ana}}", "estrelas": 1 }
 
 ### 28. Todas as avaliações que a Ana recebeu como condutora
 GET {{api}}/users/{{ana}}/avaliacoes?papel=condutor
-x-user-id: {{diogo}}
+Authorization: Bearer {{diogo}}

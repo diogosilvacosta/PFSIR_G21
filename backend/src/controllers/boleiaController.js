@@ -71,7 +71,8 @@ const obterBoleia = asyncHandler(async (req, res) => {
       .filter((r) => r.passageiro)
       .map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
     minhaReserva, // null se o utilizador ainda não reservou
-    souCondutor: boleia.condutor._id.equals(req.user._id),
+    // condutor é null se a conta dele tiver sido apagada
+    souCondutor: Boolean(boleia.condutor && boleia.condutor._id.equals(req.user._id)),
   });
 });
 

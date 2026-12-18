@@ -1066,7 +1066,9 @@ legend {
 }
 
 .toast {
-  display: block;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
   padding: 0.75rem 1rem;
   border-radius: 10px;
   background: var(--texto);
@@ -1363,4 +1365,38 @@ legend {
 
 .falta p {
   margin: 0;
+}
+
+/* Bolinha de cor de cada notificação: azul = pedidos e mensagens, verde = aceite,
+   laranja = cancelamentos, vermelho = recusado, amarelo = avaliar */
+.notificacao__marca {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background: var(--azul);
+}
+
+.notificacao__marca--aceite {
+  background: var(--sucesso);
+}
+
+.notificacao__marca--rejeitada {
+  background: var(--perigo);
+}
+
+.notificacao__marca--cancelada,
+.notificacao__marca--boleia-cancelada {
+  background: var(--laranja);
+}
+
+.notificacao__marca--concluida {
+  background: var(--estrela);
+}
+
+.verificado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }

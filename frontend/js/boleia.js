@@ -52,7 +52,7 @@ function detalhe(b) {
           <strong class="condutor__nome">${esc(c.nome)}</strong>
           <span class="suave"><img src="img/icon-estrela.svg" alt="" width="14" height="14"> ${media} · ${c.boleiasDadas || 0} boleias</span>
           <span class="suave">${esc(c.curso)}${c.ano ? ` · ${c.ano}.º ano` : ''}</span>
-          ${c.emailVerificado ? '<span class="verificado">✓ Verificada com email IPVC</span>' : ''}
+          ${c.emailVerificado ? '<span class="verificado"><img src="img/icon-verificado.svg" alt="" width="14" height="14">Verificada com email IPVC</span>' : ''}
         </span>
       </a>
 
@@ -92,7 +92,7 @@ function lateral(b) {
       <div class="cartao">
         <h2>Pedidos de reserva</h2>
         <div id="pedidos"><p class="suave">A carregar…</p></div>
-        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}">💬 Chat com os passageiros</a></p>
+        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}"><img src="img/icon-mensagens.svg" alt="" width="18" height="18">Chat com os passageiros</a></p>
         <p><a href="oferecer.html">Gerir as minhas boleias</a></p>
       </div>`;
   }
@@ -105,7 +105,7 @@ function lateral(b) {
         <h2>A tua reserva</h2>
         <p>${etiquetaEstado(r.estado)} ${r.lugares} lugar${r.lugares > 1 ? 'es' : ''}</p>
         <p class="suave">${texto}</p>
-        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}">💬 Falar com o condutor</a></p>
+        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}"><img src="img/icon-mensagens.svg" alt="" width="18" height="18">Mensagem ao condutor</a></p>
         <button class="botao botao--perigo" data-acao="cancelar" data-reserva="${r._id}">Cancelar reserva</button>
       </div>`;
   }

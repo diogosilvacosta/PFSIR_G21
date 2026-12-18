@@ -19,7 +19,9 @@ A app fica em `http://localhost:5000` (o Express serve o `frontend/`) e a API em
   Não é preciso instalar nada: o servidor arranca um MongoDB em memória e cria logo
   dados de teste (4 utilizadores, 4 boleias futuras e 3 já concluídas com avaliações). Os dados perdem-se quando o servidor pára.
   A primeira vez descarrega o MongoDB (~100 MB) e demora um pouco.
-- **Atlas ou local:** `USE_MEMORY_DB=false` e o `MONGO_URI` preenchido. O código não muda.
+- **Atlas (projeto BoleIPVC):** `USE_MEMORY_DB=false` e o `MONGO_URI` preenchido (pede a connection string ao Diogo, não vai para o Git). O código não muda.
+  - Para pôr os dados de teste no Atlas: `npm run seed -- --confirmar` (apaga as boleias, reservas e avaliações que lá estiverem).
+  - O Atlas só aceita ligações de IPs autorizados: se der erro de ligação, adiciona o teu IP em **Network Access**.
 
 Utilizadores de teste (ids fixos, para usar no `FAKE_USER_ID` ou no cabeçalho `x-user-id`):
 

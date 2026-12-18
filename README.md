@@ -26,7 +26,7 @@ PFSIR_G21/
 ## Requisitos técnicos (enunciado)
 
 - [x] API RESTful
-- [x] Base de dados MongoDB (em memória para desenvolvimento; falta ligar ao Atlas)
+- [x] Base de dados MongoDB (Atlas, projeto BoleIPVC; em memória para desenvolvimento)
 - [x] Backend em Node.js/Express
 - [x] Frontend (HTML, CSS e JS, servido pelo Express)
 - [ ] Autenticação e gestão de utilizadores

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>As minhas reservas · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <h1>As minhas reservas</h1>
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div class="filtros" id="filtro">
+      <button type="button" data-grupo="proximas" aria-pressed="true">Próximas</button>
+      <button type="button" data-grupo="passadas" aria-pressed="false">Passadas e canceladas</button>
+    </div>
+    <div id="lista" class="grelha grelha--2"></div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/reservas.js"></script>
+</body>
+</html>

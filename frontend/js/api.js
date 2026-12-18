@@ -1,0 +1,169 @@
+// Código partilhado por todas as páginas: pedidos à API, utilizador atual,
+// formatação de datas/preços e o topo com a navegação.
+
+// A API e o frontend são servidos pelo mesmo servidor Express, por isso basta o caminho.
+const API = '/api';
+
+// ⚠️ TEMPORÁRIO - enquanto não há login (ecrã 01), escolhe-se no topo um dos utilizadores
+// de teste da base de dados em memória. O id vai no cabeçalho x-user-id de cada pedido.
+// Quando houver login, isto passa a ser o token JWT guardado depois de entrar.
+const UTILIZADORES_TESTE = [
+  { id: '64b000000000000000000001', nome: 'Diogo Silva' },
+  { id: '64b000000000000000000002', nome: 'Ana Martins' },
+  { id: '64b000000000000000000003', nome: 'Rui Costa' },
+  { id: '64b000000000000000000004', nome: 'Inês Ferreira' },
+];
+const CHAVE_UTILIZADOR = 'boleipvc.utilizador';
+
+function utilizadorAtual() {
+  try {
+    const guardado = localStorage.getItem(CHAVE_UTILIZADOR);
+    if (UTILIZADORES_TESTE.some((u) => u.id === guardado)) return guardado;
+  } catch {
+    // localStorage pode não estar disponível (ex.: modo privado); usa o primeiro
+  }
+  return UTILIZADORES_TESTE[0].id;
+}
+
+function mudarUtilizador(id) {
+  try {
+    localStorage.setItem(CHAVE_UTILIZADOR, id);
+  } catch {
+    // sem localStorage a escolha só dura até recarregar
+  }
+  location.reload();
+}
+
+// Faz um pedido à API e devolve o JSON. Se a resposta for um erro, lança um Error
+// com a mensagem que o backend enviou em { error }.
+async function api(caminho, { metodo = 'GET', corpo } = {}) {
+  const opcoes = {
+    method: metodo,
+    headers: { 'x-user-id': utilizadorAtual() },
+  };
+  if (corpo !== undefined) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(corpo);
+  }
+
+  let resposta;
+  try {
+    resposta = await fetch(API + caminho, opcoes);
+  } catch {
+    throw new Error('Não foi possível ligar ao servidor. Confirma que a API está a correr.');
+  }
+
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.error || `Erro ${resposta.status}`);
+  return dados;
+}
+
+// ---------- Formatação ----------
+
+const formatoHora = new Intl.DateTimeFormat('pt-PT', { hour: '2-digit', minute: '2-digit' });
+const formatoDia = new Intl.DateTimeFormat('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' });
+const formatoEuro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+
+const hora = (data) => formatoHora.format(new Date(data));
+const euros = (valor) => formatoEuro.format(valor);
+
+// "Hoje", "Amanhã" ou "seg., 15 dez."
+function dia(data) {
+  const d = new Date(data);
+  const hoje = new Date();
+  const amanha = new Date();
+  amanha.setDate(hoje.getDate() + 1);
+  if (d.toDateString() === hoje.toDateString()) return 'Hoje';
+  if (d.toDateString() === amanha.toDateString()) return 'Amanhã';
+  return formatoDia.format(d);
+}
+
+// Data no formato AAAA-MM-DD na hora local (para os filtros da pesquisa)
+function dataISO(d) {
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  const diaMes = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mes}-${diaMes}`;
+}
+
+// Valor para um <input type="datetime-local"> a partir de uma data
+function paraInputDataHora(data) {
+  const d = new Date(data);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${dataISO(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+const iniciais = (nome = '?') =>
+  nome
+    .split(' ')
+    .filter(Boolean)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+// "★★★★☆" para uma média de 0 a 5
+function estrelas(media) {
+  const cheias = Math.round(media || 0);
+  return '★'.repeat(cheias) + '☆'.repeat(5 - cheias);
+}
+
+// Escapa texto vindo da API antes de o pôr em innerHTML (evita XSS:
+// um utilizador que escrevesse <script> no nome ou na bio não corre código nos outros)
+function esc(texto) {
+  return String(texto ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ---------- Mensagens ----------
+
+// Mostra uma mensagem num elemento .aviso (tipo: 'ok' ou 'erro')
+function mostrarAviso(elemento, texto, tipo = 'ok') {
+  elemento.textContent = texto;
+  elemento.classList.toggle('aviso--erro', tipo === 'erro');
+  elemento.hidden = false;
+  elemento.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function esconderAviso(elemento) {
+  elemento.hidden = true;
+}
+
+// ---------- Topo ----------
+
+const PAGINAS = [
+  { href: 'index.html', nome: 'Procurar' },
+  { href: 'oferecer.html', nome: 'Oferecer' },
+  { href: 'reservas.html', nome: 'As minhas reservas' },
+  { href: 'perfil.html', nome: 'Perfil' },
+];
+
+function montarTopo() {
+  const topo = document.getElementById('topo');
+  if (!topo) return;
+  const atual = location.pathname.split('/').pop() || 'index.html';
+
+  const links = PAGINAS.map(
+    (p) => `<a href="${p.href}"${p.href === atual ? ' aria-current="page"' : ''}>${p.nome}</a>`
+  ).join('');
+  const opcoes = UTILIZADORES_TESTE.map(
+    (u) => `<option value="${u.id}"${u.id === utilizadorAtual() ? ' selected' : ''}>${esc(u.nome)}</option>`
+  ).join('');
+
+  topo.innerHTML = `
+    <div class="topo__conteudo">
+      <a class="topo__marca" href="index.html">BoleIPVC</a>
+      <nav class="topo__nav" aria-label="Navegação principal">${links}</nav>
+      <label class="topo__utilizador" title="Temporário até haver login">
+        <span>A usar como</span>
+        <select id="escolher-utilizador">${opcoes}</select>
+      </label>
+    </div>`;
+
+  document.getElementById('escolher-utilizador').addEventListener('change', (e) => mudarUtilizador(e.target.value));
+}
+
+document.addEventListener('DOMContentLoaded', montarTopo);

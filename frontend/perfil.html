@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div class="grelha grelha--lateral">
+      <section>
+        <div id="cabecalho" class="cartao"><p class="vazio">A carregar…</p></div>
+
+        <form id="form-perfil" class="cartao" hidden>
+          <h2>Editar perfil</h2>
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" required minlength="2">
+          </div>
+          <div class="campos campos--2">
+            <div class="campo">
+              <label for="curso">Curso</label>
+              <input id="curso" name="curso">
+            </div>
+            <div class="campo">
+              <label for="ano">Ano</label>
+              <select id="ano" name="ano">
+                <option value="1">1.º</option><option value="2">2.º</option><option value="3">3.º</option>
+                <option value="4">4.º</option><option value="5">5.º</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="bio">Sobre mim <span class="suave" id="bio-contador"></span></label>
+            <textarea id="bio" name="bio" maxlength="280" placeholder="ex.: Faço Braga → Viana todos os dias às 7h30."></textarea>
+          </div>
+          <div class="linha">
+            <button class="botao" type="submit">Guardar</button>
+            <button class="botao botao--secundario" type="button" id="fechar-edicao">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="cartao">
+          <div class="linha linha--entre">
+            <h2>Avaliações</h2>
+            <div class="filtros" id="filtro-papel" style="margin:0">
+              <button type="button" data-papel="" aria-pressed="true">Todas</button>
+              <button type="button" data-papel="condutor" aria-pressed="false">Como condutor</button>
+              <button type="button" data-papel="passageiro" aria-pressed="false">Como passageiro</button>
+            </div>
+          </div>
+          <ul id="avaliacoes" class="lista"></ul>
+          <button id="mais" class="botao botao--secundario" type="button" hidden>Ver mais</button>
+        </div>
+      </section>
+
+      <aside>
+        <div id="resumo" class="cartao"></div>
+        <div id="caixa-pendentes" class="cartao" hidden>
+          <h2>Por avaliar</h2>
+          <p class="suave">Viagens já feitas onde ainda não deixaste avaliação.</p>
+          <div id="pendentes"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/perfil.js"></script>
+  <script src="js/avaliacoes.js"></script>
+</body>
+</html>

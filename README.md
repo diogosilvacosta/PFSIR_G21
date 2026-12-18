@@ -25,14 +25,37 @@ PFSIR_G21/
 
 ## Requisitos técnicos (enunciado)
 
-- [ ] API RESTful
-- [ ] Base de dados MongoDB
-- [ ] Backend em Node.js/Express
-- [ ] Frontend
+- [x] API RESTful
+- [x] Base de dados MongoDB (em memória para desenvolvimento; falta ligar ao Atlas)
+- [x] Backend em Node.js/Express
+- [x] Frontend (HTML, CSS e JS, servido pelo Express)
 - [ ] Autenticação e gestão de utilizadores
 - [ ] Comunicação em tempo real (WebSockets/Socket.IO)
 - [ ] Deploy da aplicação
-- [ ] Documentação no repositório
+- [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
+
+## Como correr
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # no Windows: Copy-Item .env.example .env
+# no .env, USE_MEMORY_DB=true para usar dados de teste sem instalar o MongoDB
+npm run dev
+```
+
+Abrir `http://localhost:5000`. O guia para testar está em [`docs/guia-teste.md`](docs/guia-teste.md).
+
+## Ecrãs
+
+| # | Ecrã | Responsável | Estado |
+|---|---|---|---|
+| 01 | Registo e login | Miguel Cunha | por fazer |
+| 02 | Página principal (pesquisa) | João Oliveira | feito |
+| 03 | Reservar boleia | João Oliveira | feito |
+| 04 | Oferecer boleia | Diogo Costa | feito |
+| 05 | Chat | Miguel Cunha | por fazer |
+| 06 | Perfil e avaliações | Diogo Costa | feito |
 
 ## Fases do projeto
 

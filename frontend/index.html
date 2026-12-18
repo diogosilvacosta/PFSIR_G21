@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procurar boleia · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <h1>Para onde vais?</h1>
+
+    <form id="pesquisa" class="cartao" role="search">
+      <div class="campos campos--2">
+        <div class="campo">
+          <label for="origem">De</label>
+          <input id="origem" name="origem" placeholder="ex.: Famalicão" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="destino">Para</label>
+          <input id="destino" name="destino" placeholder="ex.: ESTG" autocomplete="off">
+        </div>
+      </div>
+      <div class="linha linha--entre">
+        <div class="filtros" id="filtros" aria-label="Dia">
+          <button type="button" data-dia="" aria-pressed="true">Todos</button>
+          <button type="button" data-dia="hoje" aria-pressed="false">Hoje</button>
+          <button type="button" data-dia="amanha" aria-pressed="false">Amanhã</button>
+          <input type="date" id="data" aria-label="Escolher outro dia" style="width:auto">
+        </div>
+        <button class="botao" type="submit">Procurar</button>
+      </div>
+    </form>
+
+    <p id="aviso" class="aviso aviso--erro" hidden></p>
+    <p id="contagem" class="suave"></p>
+    <div id="resultados" class="grelha grelha--2"></div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

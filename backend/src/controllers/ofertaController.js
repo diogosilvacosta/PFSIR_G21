@@ -4,6 +4,7 @@ const Boleia = require('../models/Boleia');
 const Reserva = require('../models/Reserva');
 const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
+const { notificar, descreverBoleia } = require('../utils/notificar');
 
 // Campos que o condutor pode preencher. Tudo o resto (condutor, lugaresLivres, estado)
 // é decidido pelo servidor, para ninguém criar boleias em nome de outro ou com lugares a mais.
@@ -144,9 +145,22 @@ const cancelarBoleia = asyncHandler(async (req, res) => {
 
   boleia.estado = 'cancelada';
   await boleia.save();
+  // Quem tinha lugar ou pedido tem de saber (antes de as reservas mudarem de estado)
+  const afetados = await Reserva.find({ boleia: boleia._id, estado: { $in: ['pendente', 'aceite'] } }).distinct('passageiro');
   const { modifiedCount } = await Reserva.updateMany(
     { boleia: boleia._id, estado: { $in: ['pendente', 'aceite'] } },
     { estado: 'cancelada' }
+  );
+
+  await Promise.all(
+    afetados.map((passageiro) =>
+      notificar(passageiro, {
+        tipo: 'boleia-cancelada',
+        texto: `${req.user.nome} cancelou a boleia ${descreverBoleia(boleia)}. Procura outra boleia.`,
+        link: 'index.html',
+        boleia: boleia._id,
+      })
+    )
   );
 
   res.json({ boleia, reservasCanceladas: modifiedCount });
@@ -169,6 +183,19 @@ const concluirBoleia = asyncHandler(async (req, res) => {
   // Pedidos que ficaram por responder já não fazem sentido
   await Reserva.updateMany({ boleia: boleia._id, estado: 'pendente' }, { estado: 'rejeitada' });
   await User.updateOne({ _id: boleia.condutor }, { $inc: { boleiasDadas: 1 } });
+
+  // Os passageiros já podem avaliar o condutor
+  const passageiros = await Reserva.find({ boleia: boleia._id, estado: 'aceite' }).distinct('passageiro');
+  await Promise.all(
+    passageiros.map((passageiro) =>
+      notificar(passageiro, {
+        tipo: 'concluida',
+        texto: `A boleia ${descreverBoleia(boleia)} terminou. Já podes avaliar ${req.user.nome}.`,
+        link: 'perfil.html#caixa-pendentes',
+        boleia: boleia._id,
+      })
+    )
+  );
 
   res.json(boleia);
 });

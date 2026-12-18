@@ -4,6 +4,7 @@ const Boleia = require('../models/Boleia');
 const Reserva = require('../models/Reserva');
 require('../models/User'); // regista o modelo User para o populate('condutor') funcionar
 const asyncHandler = require('../utils/asyncHandler');
+const { notificar, descreverBoleia } = require('../utils/notificar');
 
 // POST /api/boleias/:id/reservas   body: { lugares: 1 }
 // O passageiro pede lugar. Fica "pendente" até o condutor aceitar.
@@ -29,6 +30,14 @@ const criarReserva = asyncHandler(async (req, res) => {
 
   // Se já tiver uma reserva ativa, o índice único dá erro 11000 (tratado no app.js → 409)
   const reserva = await Reserva.create({ boleia: id, passageiro: req.user._id, lugares });
+
+  await notificar(boleia.condutor, {
+    tipo: 'pedido',
+    texto: `${req.user.nome} pediu ${lugares > 1 ? `${lugares} lugares` : 'lugar'} na tua boleia ${descreverBoleia(boleia)}`,
+    link: `boleia.html?id=${boleia._id}`,
+    boleia: boleia._id,
+  });
+
   res.status(201).json(reserva);
 });
 
@@ -108,6 +117,13 @@ const aceitarReserva = asyncHandler(async (req, res) => {
     return res.status(409).json({ error: 'A reserva mudou de estado entretanto' });
   }
 
+  await notificar(atualizada.passageiro, {
+    tipo: 'aceite',
+    texto: `${req.user.nome} aceitou o teu pedido para ${descreverBoleia(boleia)}. Boa viagem!`,
+    link: `boleia.html?id=${boleia._id}`,
+    boleia: boleia._id,
+  });
+
   res.json({ reserva: atualizada, lugaresLivres: boleia.lugaresLivres });
 });
 
@@ -117,6 +133,12 @@ const rejeitarReserva = asyncHandler(async (req, res) => {
   if (!reserva) return;
   reserva.estado = 'rejeitada';
   await reserva.save();
+  await notificar(reserva.passageiro, {
+    tipo: 'rejeitada',
+    texto: `O teu pedido para ${descreverBoleia(reserva.boleia)} não foi aceite. Procura outra boleia.`,
+    link: 'index.html',
+    boleia: reserva.boleia._id,
+  });
   res.json({ ...reserva.toObject(), boleia: reserva.boleia._id });
 });
 
@@ -140,6 +162,16 @@ const cancelarReserva = asyncHandler(async (req, res) => {
 
   if (estadoAnterior === 'aceite') {
     await Boleia.updateOne({ _id: reserva.boleia }, { $inc: { lugaresLivres: reserva.lugares } });
+  }
+
+  const boleia = await Boleia.findById(reserva.boleia);
+  if (boleia) {
+    await notificar(boleia.condutor, {
+      tipo: 'cancelada',
+      texto: `${req.user.nome} cancelou a reserva na tua boleia ${descreverBoleia(boleia)}`,
+      link: `boleia.html?id=${boleia._id}`,
+      boleia: boleia._id,
+    });
   }
   res.json(atualizada);
 });

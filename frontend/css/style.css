@@ -569,3 +569,287 @@ legend {
 .topo__sair:hover {
   background: rgba(255, 255, 255, 0.15);
 }
+
+/* ---------- Notificações (sino no topo e avisos) ---------- */
+
+.sino {
+  position: relative;
+}
+
+.sino__botao {
+  position: relative;
+  font-size: 1.1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+}
+
+.sino__botao:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sino__contador {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.3rem;
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--perigo);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.sino__painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 10;
+  width: min(360px, 90vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.75rem;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  white-space: normal;
+}
+
+.sino__lista {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.sino__lista a {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.sino__lista a:hover {
+  background: var(--fundo);
+}
+
+.sino__lista .nao-lida a {
+  background: var(--verde-claro);
+}
+
+.sino__vazio {
+  padding: 0.5rem 0.4rem;
+}
+
+.ligacao {
+  font: inherit;
+  font-size: 0.8rem;
+  background: none;
+  border: none;
+  color: var(--verde);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(380px, calc(100vw - 2rem));
+}
+
+.toast {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--texto);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  animation: entrar-toast 0.25s ease-out;
+}
+
+@keyframes entrar-toast {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ---------- Chat (ecrã 05) ---------- */
+
+.visualmente-escondido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.chat {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 760px) {
+  .chat {
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+  }
+}
+
+/* No telemóvel mostra a lista ou a conversa, não as duas */
+@media (max-width: 759px) {
+  .chat--aberta .chat__conversas {
+    display: none;
+  }
+
+  .chat:not(.chat--aberta) .chat__janela {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .chat__voltar {
+    display: none;
+  }
+}
+
+.chat__conversas,
+.chat__janela {
+  margin-bottom: 0;
+}
+
+.chat__item {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem;
+  margin: 0 -0.5rem;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chat__item:hover,
+.chat__item.ativa {
+  background: var(--verde-claro);
+}
+
+.chat__resumo {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.chat__cabecalho p {
+  margin: 0;
+}
+
+.chat__mensagens {
+  height: min(55vh, 520px);
+  overflow-y: auto;
+  padding: 0.75rem 0;
+}
+
+.chat__mais {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+.chat__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat__mensagem {
+  max-width: 80%;
+  align-self: flex-start;
+  display: grid;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+}
+
+.chat__mensagem--minha {
+  align-self: flex-end;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #fff;
+}
+
+.chat__autor {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--verde-escuro);
+}
+
+.chat__texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat__hora {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  justify-self: end;
+}
+
+.chat__inicio {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.chat__escrever {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.chat__form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--borda);
+}
+
+.chat__form textarea {
+  flex: 1;
+  min-height: 2.6rem;
+  max-height: 8rem;
+}

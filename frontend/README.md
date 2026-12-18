@@ -22,9 +22,11 @@ e abrir `http://localhost:5000`.
 | `boleia.html?id=` | 03 - Reservar boleia | Detalhe, pedir lugar, cancelar; o condutor aceita ou rejeita os pedidos |
 | `oferecer.html` | 04 - Oferecer boleia | Publicar, editar, cancelar e marcar como feita; lista das minhas boleias |
 | `reservas.html` | - | As minhas reservas como passageiro |
+| `chat.html?boleia=` | 05 - Chat | Uma conversa por boleia (condutor e passageiros), em tempo real |
 | `perfil.html?id=` | 06 - Perfil e avaliações | Perfil, estatísticas, editar o meu perfil, avaliações recebidas e avaliar |
 
-O ecrã 05 (chat) ainda não está feito.
+Em todas as páginas da app há um sino de notificações no topo (pedidos, respostas, mensagens),
+e as páginas da boleia, das reservas e das minhas boleias atualizam sozinhas (ver `js/tempo-real.js`).
 
 ## Estrutura
 

@@ -4,6 +4,7 @@ const User = require('../models/User');
 const Boleia = require('../models/Boleia');
 const Reserva = require('../models/Reserva');
 const Avaliacao = require('../models/Avaliacao');
+const Pesquisa = require('../models/Pesquisa');
 const recalcularMedia = require('../utils/recalcularMedia');
 
 // Ids fixos, para o FAKE_USER_ID do .env não mudar de cada vez que o servidor arranca
@@ -27,7 +28,7 @@ const dia = (dias, hh, mm) => {
 
 const seedDados = async () => {
   // APAGA as boleias, reservas e utilizadores de teste antes de criar novos
-  await Promise.all([Boleia.deleteMany({}), Reserva.deleteMany({}), Avaliacao.deleteMany({})]);
+  await Promise.all([Boleia.deleteMany({}), Reserva.deleteMany({}), Avaliacao.deleteMany({}), Pesquisa.deleteMany({})]);
   await User.deleteMany({ email: /@teste\.ipvc\.pt$/ });
 
   // User.create (e não insertMany) para o hook do modelo guardar o hash da password
@@ -51,6 +52,7 @@ const seedDados = async () => {
   ]);
 
   await seedViagensConcluidas();
+  await seedPesquisas();
 
   console.log(`Dados de teste criados. Entra em login.html com a password "${PASSWORD_TESTE}":`);
   console.log('  diogo@teste.ipvc.pt   (passageiro)');
@@ -92,6 +94,31 @@ const seedViagensConcluidas = async () => {
   ]);
 
   await Promise.all(Object.values(IDS).map((id) => recalcularMedia(id)));
+};
+
+// Ecrã 07 - pesquisas anónimas dos últimos 30 dias, para o mapa de mobilidade ter dados.
+// [origem, total de pesquisas, quantas não encontraram nenhuma boleia]
+const PESQUISAS_TESTE = [
+  ['Barcelos', 60, 14],
+  ['Famalicão', 50, 6],
+  ['Braga', 40, 9],
+  ['Ponte de Lima', 25, 18],
+  ['Esposende', 15, 12],
+  ['Caminha', 8, 5],
+];
+
+const seedPesquisas = async () => {
+  const agora = Date.now();
+  const docs = [];
+  for (const [origem, total, semResultados] of PESQUISAS_TESTE) {
+    for (let i = 0; i < total; i++) {
+      // Espalhadas pelos últimos 30 dias (sempre a mesma distribuição, sem aleatório)
+      const createdAt = new Date(agora - ((i * 7919) % (30 * 24 * 60)) * 60 * 1000);
+      docs.push({ origem, destino: 'ESTG', resultados: i < semResultados ? 0 : 1 + (i % 3), createdAt });
+    }
+  }
+  // Pela coleção diretamente, para o Mongoose não trocar o createdAt pela hora atual
+  await Pesquisa.collection.insertMany(docs);
 };
 
 module.exports = { seedDados, IDS, PASSWORD_TESTE };

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de mobilidade · BoleIPVC</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <p><a href="index.html">← Voltar à pesquisa</a></p>
+    <h1>Mapa de mobilidade</h1>
+    <p class="suave">Dados agregados e anónimos dos pedidos, pesquisas e boleias da comunidade nos últimos <span id="dias">30</span> dias.</p>
+    <p id="aviso" class="aviso aviso--erro" hidden></p>
+
+    <div class="grelha grelha--lateral">
+      <section>
+        <div class="cartao mapa" id="mapa" role="img" aria-label="Mapa com os percursos até às escolas do IPVC"></div>
+        <div class="numeros-comunidade" id="totais"></div>
+      </section>
+
+      <aside>
+        <div class="cartao">
+          <h2>Percursos mais procurados</h2>
+          <ol class="ranking" id="ranking"><li class="suave">A carregar…</li></ol>
+        </div>
+        <div class="falta" id="falta" hidden>
+          <img src="img/icon-pessoas.svg" alt="" width="18" height="18">
+          <p id="falta-texto"></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/tempo-real.js"></script>
+  <script src="js/mapa.js"></script>
+</body>
+</html>

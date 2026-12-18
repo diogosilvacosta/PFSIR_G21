@@ -23,6 +23,7 @@ e abrir `http://localhost:5000`.
 | `oferecer.html` | 04 - Oferecer boleia | Publicar, editar, cancelar e marcar como feita; lista das minhas boleias |
 | `reservas.html` | - | As minhas reservas como passageiro |
 | `chat.html?boleia=` | 05 - Chat | Uma conversa por boleia (condutor e passageiros), em tempo real |
+| `mapa.html` | 07 - Mapa de mobilidade | Mapa (Leaflet + OpenStreetMap) com os percursos mais procurados e onde falta oferta |
 | `perfil.html?id=` | 06 - Perfil e avaliações | Perfil, estatísticas, editar o meu perfil, avaliações recebidas e avaliar |
 
 Em todas as páginas da app há um sino de notificações no topo (pedidos, respostas, mensagens),

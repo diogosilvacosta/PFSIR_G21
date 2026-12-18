@@ -39,9 +39,9 @@ cd backend
 npm test
 ```
 
-63 testes automáticos (Jest + Supertest) a cobrir a API toda: registo e login, pesquisa, reservas
+72 testes automáticos (Jest + Supertest) a cobrir a API toda: registo e login, pesquisa, reservas
 (incluindo dois "aceitar" ao mesmo tempo para o último lugar), oferecer e gerir boleias, perfil,
-avaliações, chat, notificações e o Socket.IO. Cada ficheiro usa a sua própria base de dados em memória
+avaliações, chat, notificações, mapa de mobilidade e o Socket.IO. Cada ficheiro usa a sua própria base de dados em memória
 com os dados de teste, por isso não precisam do `.env` nem tocam no Atlas.
 Também correm sozinhos no GitHub em cada push e Pull Request (`.github/workflows/testes.yml`).
 
@@ -140,6 +140,16 @@ Cada boleia tem uma conversa entre o condutor e os passageiros com pedido penden
 São criadas sozinhas quando alguém pede lugar, quando o condutor aceita ou rejeita, quando
 uma reserva ou boleia é cancelada, quando a boleia termina (para avaliar) e em cada mensagem.
 Apagam-se ao fim de 30 dias.
+
+### Mapa de mobilidade (ecrã 07)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/mobilidade?dias=30` | Percursos mais procurados (pesquisas + pedidos por semana), boleias e lugares oferecidos, coordenadas das localidades e a origem com mais pesquisas sem nenhuma boleia (7 a 90 dias) |
+
+Cada pesquisa com origem ou destino é guardada **sem o utilizador** (modelo `Pesquisa`: origem, destino,
+dia e número de resultados) e apaga-se ao fim de 90 dias. As localidades são reconhecidas no texto livre
+das boleias (`src/utils/locais.js`), por isso "Famalicão – Estação CP" e "famalicao" contam como Famalicão.
 
 ## Tempo real (Socket.IO)
 

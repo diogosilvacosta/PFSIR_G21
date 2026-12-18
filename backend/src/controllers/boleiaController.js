@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Boleia = require('../models/Boleia');
 const Reserva = require('../models/Reserva');
+const Pesquisa = require('../models/Pesquisa');
 require('../models/User'); // regista o modelo User para o populate('condutor') funcionar
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -44,6 +45,17 @@ const listarBoleias = asyncHandler(async (req, res) => {
     .sort({ dataHora: 1 })
     .limit(50)
     .populate('condutor', CAMPOS_CONDUTOR);
+
+  // Guarda a pesquisa de forma anónima para o mapa de mobilidade (só quando há origem ou destino).
+  // Se falhar não estraga a pesquisa: o utilizador recebe na mesma as boleias.
+  if (origem || destino) {
+    Pesquisa.create({
+      origem: origem.slice(0, 80) || undefined,
+      destino: destino.slice(0, 80) || undefined,
+      dia: data || undefined,
+      resultados: boleias.length,
+    }).catch(() => {});
+  }
 
   res.json(boleias);
 });

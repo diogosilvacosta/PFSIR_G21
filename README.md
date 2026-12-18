@@ -32,7 +32,7 @@ PFSIR_G21/
 - [x] Autenticação e gestão de utilizadores (registo e login com JWT, passwords com bcrypt)
 - [x] Comunicação em tempo real (Socket.IO: chat e notificações)
 - [x] Deploy da aplicação (Render + MongoDB Atlas)
-- [x] Testes automáticos da API (`npm test`, 63 testes, correm no GitHub Actions)
+- [x] Testes automáticos da API (`npm test`, 72 testes, correm no GitHub Actions)
 - [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
 
 ## Como correr
@@ -57,6 +57,7 @@ Abrir `http://localhost:5000`. O guia para testar está em [`docs/guia-teste.md`
 | 04 | Oferecer boleia | Diogo Costa | feito |
 | 05 | Chat | Miguel Cunha | feito |
 | 06 | Perfil e avaliações | Diogo Costa | feito |
+| 07 | Mapa de mobilidade (colaborativo) | Diogo Costa | feito |
 
 ## Fases do projeto
 

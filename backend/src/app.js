@@ -21,6 +21,7 @@ app.use('/api/boleias', require('./routes/boleiaRoutes'));
 app.use('/api/reservas', require('./routes/reservaRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/avaliacoes', require('./routes/avaliacaoRoutes'));
+app.use('/api/conversas', require('./routes/conversaRoutes'));
 app.use('/api/notificacoes', require('./routes/notificacaoRoutes'));
 
 // Rotas que não existem

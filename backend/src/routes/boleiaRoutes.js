@@ -11,6 +11,7 @@ const {
   concluirBoleia,
 } = require('../controllers/ofertaController');
 const { criarAvaliacao } = require('../controllers/avaliacaoController');
+const { listarMensagens, enviarMensagem } = require('../controllers/mensagemController');
 
 const router = express.Router();
 
@@ -31,5 +32,9 @@ router.patch('/:id/concluir', concluirBoleia);
 router.post('/:id/reservas', criarReserva);
 router.get('/:id/reservas', listarReservasDaBoleia);
 router.post('/:id/avaliacoes', criarAvaliacao);
+
+// Chat da boleia (ecrã 05)
+router.get('/:id/mensagens', listarMensagens);
+router.post('/:id/mensagens', enviarMensagem);
 
 module.exports = router;

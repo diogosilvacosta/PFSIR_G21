@@ -1,8 +1,8 @@
 // Ecrã 06 - Perfil: dados do utilizador, estatísticas e edição do próprio perfil
 // perfil.html?id=<id> mostra o perfil de outra pessoa; sem id mostra o meu.
 const idPedido = new URLSearchParams(location.search).get('id');
-const souEu = !idPedido || idPedido === utilizadorAtual();
-const idPerfil = souEu ? utilizadorAtual() : idPedido;
+const souEu = !idPedido || idPedido === idUtilizadorAtual();
+const idPerfil = souEu ? idUtilizadorAtual() : idPedido;
 
 const aviso = document.getElementById('aviso');
 const cabecalho = document.getElementById('cabecalho');
@@ -100,10 +100,14 @@ formPerfil.addEventListener('submit', async (e) => {
   if (nome.length < 2) return mostrarAviso(aviso, 'O nome tem de ter pelo menos 2 letras.', 'erro');
 
   try {
-    await api('/users/eu', {
+    const atualizado = await api('/users/eu', {
       metodo: 'PATCH',
       corpo: { nome, curso: formPerfil.curso.value.trim(), ano: Number(formPerfil.ano.value), bio: formPerfil.bio.value.trim() },
     });
+    // O nome também aparece no topo: atualiza a sessão guardada
+    const sessao = lerSessao();
+    if (sessao) guardarSessao({ token: sessao.token, user: { ...sessao.user, nome: atualizado.nome || nome } });
+    montarTopo();
     formPerfil.hidden = true;
     mostrarAviso(aviso, 'Perfil atualizado.');
     carregarPerfil();

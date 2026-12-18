@@ -5,6 +5,7 @@
 // de pesquisa e reserva continuarem a funcionar, o modelo final deve ter pelo
 // menos estes campos (ou avisem para eu ajustar os populate nos controllers):
 //   nome, email, curso, ano, emailVerificado, avaliacaoMedia, boleiasDadas
+// e, para o perfil e as avaliações (ecrã 06): bio, totalAvaliacoes
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
@@ -16,6 +17,9 @@ const userSchema = new mongoose.Schema(
     emailVerificado: { type: Boolean, default: false },
     avaliacaoMedia: { type: Number, default: 0, min: 0, max: 5 },
     boleiasDadas: { type: Number, default: 0 },
+    // Ecrã 06 - perfil e avaliações
+    bio: { type: String, trim: true, maxlength: 280 },
+    totalAvaliacoes: { type: Number, default: 0, min: 0 }, // nº de avaliações recebidas (a média é avaliacaoMedia)
   },
   { timestamps: true }
 );

@@ -17,7 +17,7 @@ A API fica em `http://localhost:5000`.
 
 - **Em memória (desenvolvimento):** no `.env`, `USE_MEMORY_DB=true` (ou `MONGO_URI` vazio).
   Não é preciso instalar nada: o servidor arranca um MongoDB em memória e cria logo
-  dados de teste (4 utilizadores e 4 boleias). Os dados perdem-se quando o servidor pára.
+  dados de teste (4 utilizadores, 4 boleias futuras e 3 já concluídas com avaliações). Os dados perdem-se quando o servidor pára.
   A primeira vez descarrega o MongoDB (~100 MB) e demora um pouco.
 - **Atlas ou local:** `USE_MEMORY_DB=false` e o `MONGO_URI` preenchido. O código não muda.
 
@@ -39,11 +39,11 @@ backend/
 └── src/
     ├── app.js           ← Express, middleware, rotas e tratamento de erros
     ├── config/          ← ligação ao MongoDB e dados de teste
-    ├── models/          ← Boleia, Reserva (e User temporário)
+    ├── models/          ← Boleia, Reserva, Avaliacao (e User temporário)
     ├── controllers/     ← lógica de cada rota
     ├── routes/          ← definição dos endpoints
     ├── middleware/      ← fakeAuth (temporário, até haver login com JWT)
-    └── utils/
+    └── utils/           ← asyncHandler, recalcularMedia
 ```
 
 O ficheiro `.env` não vai para o Git.
@@ -63,6 +63,30 @@ ou da variável `FAKE_USER_ID` do `.env` (ver `src/middleware/fakeAuth.js`).
 | PATCH | `/api/reservas/:id/aceitar` | Condutor aceita: desconta os lugares livres |
 | PATCH | `/api/reservas/:id/rejeitar` | Condutor rejeita |
 | PATCH | `/api/reservas/:id/cancelar` | Passageiro cancela: se estava aceite, os lugares voltam |
+
+### Oferecer boleia (ecrã 04)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/boleias` | Oferecer boleia (origem, destino, paragens, dataHora, lugaresTotal, preco, viatura, preferencias) |
+| GET | `/api/boleias/minhas?estado=ativa` | Boleias que ofereci, com o nº de pedidos pendentes |
+| PATCH | `/api/boleias/:id` | Editar (só o condutor e só ativas). Mudar os lugares não tira lugar a quem já foi aceite |
+| PATCH | `/api/boleias/:id/cancelar` | Cancelar: as reservas pendentes e aceites ficam canceladas |
+| PATCH | `/api/boleias/:id/concluir` | Marcar como feita (depois da hora de partida): abre as avaliações |
+
+### Perfil e avaliações (ecrã 06)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/users/eu` | O meu perfil: dados, médias como condutor/passageiro, distribuição de estrelas e últimas avaliações |
+| PATCH | `/api/users/eu` | Editar `nome`, `curso`, `ano`, `bio` |
+| GET | `/api/users/:id` | Perfil público de outro utilizador (sem email) |
+| GET | `/api/users/:id/avaliacoes?papel=&pagina=` | Avaliações recebidas, 10 por página |
+| GET | `/api/avaliacoes/pendentes` | Pessoas que ainda posso avaliar (boleias concluídas) |
+| POST | `/api/boleias/:id/avaliacoes` | Avaliar (`{ "avaliado": "<id>", "estrelas": 1-5, "comentario": "..." }`). O condutor avalia os passageiros e os passageiros avaliam o condutor, uma vez por boleia |
+
+A média (`avaliacaoMedia`) e o total (`totalAvaliacoes`) de cada utilizador são recalculados
+a partir das avaliações sempre que alguém é avaliado.
 
 Para testar os pedidos POST/PATCH, abre o `requests.http` no VS Code com a extensão
 **REST Client** e carrega em "Send Request" em cada pedido, por ordem.

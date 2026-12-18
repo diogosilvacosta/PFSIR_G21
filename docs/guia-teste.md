@@ -21,16 +21,19 @@ A base de dados é criada em memória com dados de teste: 4 utilizadores, boleia
 para os próximos dias e algumas viagens já feitas com avaliações. Ao parar o servidor, tudo volta
 ao início.
 
-## Trocar de utilizador
+## Entrar e trocar de utilizador
 
-Ainda não há login. No canto superior direito, em **"A usar como"**, escolhe-se o utilizador:
+Entra-se em `login.html` com um dos utilizadores de teste (a password de todos é `boleipvc123`).
+Para trocar, carrega-se em **Sair** no canto superior direito e entra-se com outro.
 
-| Utilizador | Papel nos dados de teste |
-|---|---|
-| Diogo Silva | passageiro (e condutor de uma viagem já feita) |
-| Ana Martins | condutora Famalicão → ESTG amanhã |
-| Rui Costa | condutor Barcelos → ESTG hoje e amanhã |
-| Inês Ferreira | condutora Braga → ESTG depois de amanhã |
+| Utilizador | Email | Papel nos dados de teste |
+|---|---|---|
+| Diogo Silva | `diogo@teste.ipvc.pt` | passageiro (e condutor de uma viagem já feita) |
+| Ana Martins | `ana@teste.ipvc.pt` | condutora Famalicão → ESTG amanhã |
+| Rui Costa | `rui@teste.ipvc.pt` | condutor Barcelos → ESTG hoje e amanhã |
+| Inês Ferreira | `ines@teste.ipvc.pt` | condutora Braga → ESTG depois de amanhã |
+
+Também se pode criar uma conta nova em **Cria uma**, com um email que termine em `ipvc.pt`.
 
 ## Tarefas
 

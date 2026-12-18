@@ -7,6 +7,9 @@ const Avaliacao = require('../models/Avaliacao');
 const recalcularMedia = require('../utils/recalcularMedia');
 
 // Ids fixos, para o FAKE_USER_ID do .env não mudar de cada vez que o servidor arranca
+// Password de todos os utilizadores de teste (para entrar na app em login.html)
+const PASSWORD_TESTE = 'boleipvc123';
+
 const IDS = {
   diogo: '64b000000000000000000001',
   ana: '64b000000000000000000002',
@@ -27,11 +30,12 @@ const seedDados = async () => {
   await Promise.all([Boleia.deleteMany({}), Reserva.deleteMany({}), Avaliacao.deleteMany({})]);
   await User.deleteMany({ email: /@teste\.ipvc\.pt$/ });
 
+  // User.create (e não insertMany) para o hook do modelo guardar o hash da password
   await User.create([
-    { _id: IDS.diogo, nome: 'Diogo Silva', email: 'diogo@teste.ipvc.pt', curso: 'Engenharia Informática', ano: 2, emailVerificado: true, avaliacaoMedia: 4.8, boleiasDadas: 15, bio: 'Faço Braga → Viana quase todos os dias. Gosto de música no carro.' },
-    { _id: IDS.ana, nome: 'Ana Martins', email: 'ana@teste.ipvc.pt', curso: 'Enfermagem', ano: 2, emailVerificado: true, avaliacaoMedia: 4.9, boleiasDadas: 32 },
-    { _id: IDS.rui, nome: 'Rui Costa', email: 'rui@teste.ipvc.pt', curso: 'Gestão', ano: 3, emailVerificado: true, avaliacaoMedia: 4.7, boleiasDadas: 18 },
-    { _id: IDS.ines, nome: 'Inês Ferreira', email: 'ines@teste.ipvc.pt', curso: 'Design', ano: 1, emailVerificado: false, avaliacaoMedia: 4.5, boleiasDadas: 4 },
+    { _id: IDS.diogo, password: PASSWORD_TESTE, nome: 'Diogo Silva', email: 'diogo@teste.ipvc.pt', curso: 'Engenharia Informática', ano: 2, emailVerificado: true, avaliacaoMedia: 4.8, boleiasDadas: 15, bio: 'Faço Braga → Viana quase todos os dias. Gosto de música no carro.' },
+    { _id: IDS.ana, password: PASSWORD_TESTE, nome: 'Ana Martins', email: 'ana@teste.ipvc.pt', curso: 'Enfermagem', ano: 2, emailVerificado: true, avaliacaoMedia: 4.9, boleiasDadas: 32 },
+    { _id: IDS.rui, password: PASSWORD_TESTE, nome: 'Rui Costa', email: 'rui@teste.ipvc.pt', curso: 'Gestão', ano: 3, emailVerificado: true, avaliacaoMedia: 4.7, boleiasDadas: 18 },
+    { _id: IDS.ines, password: PASSWORD_TESTE, nome: 'Inês Ferreira', email: 'ines@teste.ipvc.pt', curso: 'Design', ano: 1, emailVerificado: false, avaliacaoMedia: 4.5, boleiasDadas: 4 },
   ]);
 
   // Uma boleia para hoje daqui a 2 horas (para o filtro "Hoje" ter sempre resultados)
@@ -48,11 +52,11 @@ const seedDados = async () => {
 
   await seedViagensConcluidas();
 
-  console.log('Dados de teste criados. Ids para o FAKE_USER_ID ou cabeçalho x-user-id:');
-  console.log(`  Diogo Silva    ${IDS.diogo}  (passageiro)`);
-  console.log(`  Ana Martins    ${IDS.ana}  (condutora)`);
-  console.log(`  Rui Costa      ${IDS.rui}  (condutor)`);
-  console.log(`  Inês Ferreira  ${IDS.ines}  (condutora)`);
+  console.log(`Dados de teste criados. Entra em login.html com a password "${PASSWORD_TESTE}":`);
+  console.log('  diogo@teste.ipvc.pt   (passageiro)');
+  console.log('  ana@teste.ipvc.pt     (condutora)');
+  console.log('  rui@teste.ipvc.pt     (condutor)');
+  console.log('  ines@teste.ipvc.pt    (condutora)');
 };
 
 // Ecrã 06 - viagens já feitas, com avaliações, para o perfil ter dados.
@@ -90,4 +94,4 @@ const seedViagensConcluidas = async () => {
   await Promise.all(Object.values(IDS).map((id) => recalcularMedia(id)));
 };
 
-module.exports = { seedDados, IDS };
+module.exports = { seedDados, IDS, PASSWORD_TESTE };

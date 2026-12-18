@@ -10,4 +10,10 @@ const notificar = async (destinatario, { tipo, texto, link, boleia }) => {
   return notificacao;
 };
 
-module.exports = { notificar };
+// "Famalicão → ESTG (sáb., 19/12 às 07:30)" para usar nos textos das notificações
+const formato = new Intl.DateTimeFormat('pt-PT', {
+  weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon',
+});
+const descreverBoleia = (b) => `${b.origem.local} → ${b.destino.local} (${formato.format(b.dataHora).replace(',', ' às')})`;
+
+module.exports = { notificar, descreverBoleia };

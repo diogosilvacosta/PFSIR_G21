@@ -1,10 +1,15 @@
 // Ponto de entrada da API BoleIPVC
 require('dotenv').config({ path: __dirname + '/.env' });
+const http = require('http');
 const app = require('./src/app');
 const connectDB = require('./src/config/db');
+const { iniciarTempoReal } = require('./src/realtime/socket');
 
 const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
-  app.listen(PORT, () => console.log(`BoleIPVC API a correr na porta ${PORT}`));
+  // O Express e o Socket.IO partilham o mesmo servidor HTTP (e a mesma porta)
+  const servidor = http.createServer(app);
+  iniciarTempoReal(servidor);
+  servidor.listen(PORT, () => console.log(`BoleIPVC API a correr na porta ${PORT}`));
 });

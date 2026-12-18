@@ -167,7 +167,7 @@ const PAGINAS = [
 ];
 
 // Logótipo do protótipo: símbolo do carro + "Bole" azul e "IPVC" laranja
-const LOGO = '<img src="img/logo-simbolo.svg" alt="" width="80" height="60">Bole<span>IPVC</span>';
+const LOGO = '<img src="img/logo-simbolo.svg" alt="" width="80" height="60"><span class="logo__texto">Bole<span>IPVC</span></span>';
 
 function montarTopo() {
   const topo = document.getElementById('topo');

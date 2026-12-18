@@ -1,6 +1,6 @@
 // Rotas /api/users (perfil)
 const express = require('express');
-const { protect } = require('../middleware/fakeAuth'); // ⚠️ trocar por '../middleware/auth' quando existir
+const { protect } = require('../middleware/auth');
 const { meuPerfil, obterPerfil, editarPerfil, avaliacoesRecebidas } = require('../controllers/perfilController');
 
 const router = express.Router();

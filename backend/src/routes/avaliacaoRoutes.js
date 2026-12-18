@@ -1,6 +1,6 @@
 // Rotas /api/avaliacoes
 const express = require('express');
-const { protect } = require('../middleware/fakeAuth'); // ⚠️ trocar por '../middleware/auth' quando existir
+const { protect } = require('../middleware/auth');
 const { avaliacoesPendentes } = require('../controllers/avaliacaoController');
 
 const router = express.Router();

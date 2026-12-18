@@ -7,7 +7,7 @@ const Avaliacao = require('../models/Avaliacao');
 const asyncHandler = require('../utils/asyncHandler');
 
 // Campos que qualquer utilizador pode ver (o email só aparece no próprio perfil)
-const CAMPOS_PUBLICOS = 'nome curso ano bio emailVerificado avaliacaoMedia totalAvaliacoes boleiasDadas createdAt';
+const CAMPOS_PUBLICOS = 'nome tipo curso ano bio emailVerificado avaliacaoMedia totalAvaliacoes boleiasDadas createdAt';
 const CAMPOS_EDITAVEIS = ['nome', 'curso', 'ano', 'bio'];
 
 const POR_PAGINA = 10;

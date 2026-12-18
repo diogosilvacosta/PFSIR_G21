@@ -29,8 +29,28 @@ app.use((req, res) => {
 // Tratamento de erros (tem de ter 4 argumentos para o Express o reconhecer)
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  if (err.name === 'ValidationError' || err.name === 'CastError') {
-    return res.status(400).json({ error: err.message });
+  // Ids mal formados (ex.: /api/boleias/abc) e valores do tipo errado
+  if (err.name === 'CastError') {
+    const campo = err.path === '_id' ? 'Id' : `Valor de "${err.path}"`;
+    return res.status(400).json({ error: `${campo} inválido` });
+  }
+  // Erros de validação do Mongoose: junta as mensagens de cada campo numa frase
+  // em vez de devolver o texto interno em inglês ("Boleia validation failed: ...")
+  if (err.name === 'ValidationError') {
+    const mensagens = Object.values(err.errors).map((e) => {
+      if (e.name === 'CastError' || e.kind === 'ObjectExpectedError') return `"${e.path}" tem um formato inválido`;
+      if (e.kind === 'required') return `"${e.path}" é obrigatório`;
+      if (e.kind === 'min') return `"${e.path}" tem de ser pelo menos ${e.properties.min}`;
+      if (e.kind === 'max') return `"${e.path}" não pode passar de ${e.properties.max}`;
+      if (e.kind === 'enum') return `"${e.path}" tem um valor que não é permitido`;
+      if (e.kind === 'maxlength') return `"${e.path}" é demasiado longo`;
+      return e.message;
+    });
+    return res.status(400).json({ error: mensagens.join('; ') });
+  }
+  // JSON mal formado no corpo do pedido
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'O corpo do pedido não é JSON válido' });
   }
   if (err.code === 11000) {
     return res.status(409).json({ error: 'Já existe um registo igual (ex.: já reservaste ou já avaliaste)' });

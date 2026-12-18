@@ -60,7 +60,8 @@ const carregarComoCondutor = async (req, res) => {
     return null;
   }
   const reserva = await Reserva.findById(req.params.id).populate('boleia');
-  if (!reserva) {
+  // reserva.boleia fica null se a boleia tiver sido apagada (populate sem resultado)
+  if (!reserva || !reserva.boleia) {
     res.status(404).json({ error: 'Reserva não encontrada' });
     return null;
   }
@@ -83,8 +84,13 @@ const aceitarReserva = asyncHandler(async (req, res) => {
   const reserva = await carregarComoCondutor(req, res);
   if (!reserva) return;
 
+  // Não faz sentido aceitar passageiros numa boleia cancelada, concluída ou que já partiu
+  if (reserva.boleia.estado !== 'ativa' || reserva.boleia.dataHora < new Date()) {
+    return res.status(400).json({ error: 'Esta boleia já não aceita passageiros' });
+  }
+
   const boleia = await Boleia.findOneAndUpdate(
-    { _id: reserva.boleia._id, lugaresLivres: { $gte: reserva.lugares } },
+    { _id: reserva.boleia._id, estado: 'ativa', lugaresLivres: { $gte: reserva.lugares } },
     { $inc: { lugaresLivres: -reserva.lugares } },
     { new: true }
   );

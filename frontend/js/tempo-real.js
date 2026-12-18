@@ -12,15 +12,9 @@ const socketApp = (() => {
 let notificacoes = [];
 let porLer = 0;
 
-const ICONES = {
-  pedido: '🙋',
-  aceite: '✅',
-  rejeitada: '❌',
-  cancelada: '↩️',
-  'boleia-cancelada': '🚫',
-  concluida: '⭐',
-  mensagem: '💬',
-};
+// Cada tipo de notificação tem uma bolinha de cor (em vez de emojis), definida no CSS
+const TIPOS = ['pedido', 'aceite', 'rejeitada', 'cancelada', 'boleia-cancelada', 'concluida', 'mensagem'];
+const marca = (tipo) => `<span class="notificacao__marca notificacao__marca--${TIPOS.includes(tipo) ? tipo : 'outra'}" aria-hidden="true"></span>`;
 
 // "agora", "há 5 min", "há 2 h" ou a data
 function haQuanto(data) {
@@ -46,7 +40,7 @@ function desenharSino() {
           (n) => `
           <li class="${n.lida ? '' : 'nao-lida'}">
             <a href="${esc(n.link || '#')}" data-notificacao="${n._id}">
-              <span class="notificacao__icone" aria-hidden="true">${ICONES[n.tipo] || '🔔'}</span>
+              ${marca(n.tipo)}
               <span>${esc(n.texto)}<br><small class="suave">${haQuanto(n.createdAt)}</small></span>
             </a>
           </li>`
@@ -78,7 +72,7 @@ function mostrarToast(n) {
   const toast = document.createElement('a');
   toast.className = 'toast';
   toast.href = n.link || '#';
-  toast.innerHTML = `<span aria-hidden="true">${ICONES[n.tipo] || '🔔'}</span> ${esc(n.texto)}`;
+  toast.innerHTML = `${marca(n.tipo)}<span>${esc(n.texto)}</span>`;
   pilha.appendChild(toast);
   setTimeout(() => toast.remove(), 6000);
 }

@@ -195,7 +195,7 @@ function montarTopo() {
       <div class="topo__utilizador">
         <div class="sino">
           <button type="button" class="sino__botao" id="sino" aria-expanded="false" aria-controls="sino-painel" aria-label="Notificações">
-            <span aria-hidden="true">🔔</span><span class="sino__contador" id="sino-contador" hidden>0</span>
+            <img src="img/icon-sino.svg" alt="" width="20" height="20"><span class="sino__contador" id="sino-contador" hidden>0</span>
           </button>
           <div class="sino__painel" id="sino-painel" hidden>
             <div class="linha linha--entre"><strong>Notificações</strong><button type="button" class="ligacao" id="marcar-lidas">Marcar todas como lidas</button></div>

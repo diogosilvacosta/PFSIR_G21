@@ -7,29 +7,31 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header id="topo" class="topo"></header>
-
   <main class="entrar">
-    <section class="cartao entrar__cartao">
-      <h1>Entrar</h1>
-      <p class="suave">Boleias entre a comunidade IPVC. Entra com o teu email institucional.</p>
+    <div class="entrar__marca">
+      <span class="logo logo--grande"><img src="img/logo-simbolo.svg" alt="" width="80" height="60"><span class="logo__texto">Bole<span>IPVC</span></span></span>
+      <p class="suave">Boleias partilhadas da comunidade IPVC</p>
+    </div>
 
-      <p id="aviso" class="aviso aviso--erro" hidden></p>
+    <h1 class="visualmente-escondido">Entrar</h1>
+    <p id="aviso" class="aviso aviso--erro" hidden></p>
 
-      <form id="form-login" novalidate>
-        <div class="campo">
-          <label for="email">Email do IPVC</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="nome@ipvc.pt" required>
-        </div>
-        <div class="campo">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required>
-        </div>
-        <button class="botao entrar__botao" type="submit">Entrar</button>
-      </form>
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="email">Email institucional</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="nome@ipvc.pt" required>
+      </div>
+      <div class="campo">
+        <label for="password">Palavra-passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="botao entrar__botao" type="submit">Entrar</button>
+    </form>
 
-      <p class="entrar__rodape">Ainda não tens conta? <a href="registo.html">Cria uma</a></p>
-    </section>
+    <div class="separador"><span>ou</span></div>
+    <a class="botao botao--secundario entrar__botao" href="registo.html">Criar conta com email IPVC</a>
+
+    <p class="entrar__rodape">Acesso exclusivo à comunidade IPVC (@ipvc.pt)</p>
   </main>
 
   <script src="js/api.js"></script>

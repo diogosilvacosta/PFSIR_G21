@@ -159,12 +159,15 @@ function esconderAviso(elemento) {
 // ---------- Topo ----------
 
 const PAGINAS = [
-  { href: 'index.html', nome: 'Procurar' },
-  { href: 'oferecer.html', nome: 'Oferecer' },
-  { href: 'reservas.html', nome: 'As minhas reservas' },
-  { href: 'chat.html', nome: 'Mensagens' },
-  { href: 'perfil.html', nome: 'Perfil' },
+  { href: 'index.html', nome: 'Início', icone: 'icon-inicio.svg' },
+  { href: 'oferecer.html', nome: 'Oferecer', icone: 'icon-oferecer.svg' },
+  { href: 'reservas.html', nome: 'Reservas', icone: 'icon-relogio.svg' },
+  { href: 'chat.html', nome: 'Mensagens', icone: 'icon-mensagens.svg' },
+  { href: 'perfil.html', nome: 'Perfil', icone: 'icon-perfil.svg' },
 ];
+
+// Logótipo do protótipo: símbolo do carro + "Bole" azul e "IPVC" laranja
+const LOGO = '<img src="img/logo-simbolo.svg" alt="" width="80" height="60"><span class="logo__texto">Bole<span>IPVC</span></span>';
 
 function montarTopo() {
   const topo = document.getElementById('topo');
@@ -175,18 +178,19 @@ function montarTopo() {
   if (!sessao || PAGINAS_PUBLICAS.includes(paginaAtual())) {
     topo.innerHTML = `
       <div class="topo__conteudo">
-        <a class="topo__marca" href="index.html">BoleIPVC</a>
+        <a class="logo" href="index.html" aria-label="BoleIPVC, página inicial">${LOGO}</a>
       </div>`;
     return;
   }
 
   const links = PAGINAS.map(
-    (p) => `<a href="${p.href}"${p.href === paginaAtual() ? ' aria-current="page"' : ''}>${p.nome}</a>`
+    (p) =>
+      `<a href="${p.href}"${p.href === paginaAtual() ? ' aria-current="page"' : ''}><img src="img/${p.icone}" alt="" width="22" height="22">${p.nome}</a>`
   ).join('');
 
   topo.innerHTML = `
     <div class="topo__conteudo">
-      <a class="topo__marca" href="index.html">BoleIPVC</a>
+      <a class="logo" href="index.html" aria-label="BoleIPVC, página inicial">${LOGO}</a>
       <nav class="topo__nav" aria-label="Navegação principal">${links}</nav>
       <div class="topo__utilizador">
         <div class="sino">
@@ -198,7 +202,7 @@ function montarTopo() {
             <ul class="sino__lista" id="sino-lista"></ul>
           </div>
         </div>
-        <a class="topo__eu" href="perfil.html"><span class="avatar avatar--mini">${iniciais(sessao.user.nome)}</span>${esc(sessao.user.nome)}</a>
+        <a class="topo__eu" href="perfil.html"><span class="avatar avatar--mini">${iniciais(sessao.user.nome)}</span><span class="topo__nome">${esc(sessao.user.nome)}</span></a>
         <button type="button" class="topo__sair" id="sair">Sair</button>
       </div>
     </div>`;

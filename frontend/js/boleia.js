@@ -19,53 +19,68 @@ async function carregar() {
   }
 }
 
+// Segue o ecrã 03 do Figma: condutor, percurso com horas e quatro caixas de informação
 function detalhe(b) {
   const c = b.condutor;
   const paragens = (b.paragens || [])
-    .map((p) => `<span class="percurso__hora">${p.hora ? hora(p.hora) : '·'}</span><span class="percurso__local">${esc(p.local)}</span>`)
+    .map(
+      (p) => `
+        <li class="trajeto__ponto trajeto__ponto--paragem">
+          <span class="trajeto__hora">${p.hora ? hora(p.hora) : ''}</span>
+          <span><strong>${esc(p.local)}</strong></span>
+        </li>`
+    )
     .join('');
-  const preferencias = (b.preferencias || []).map((p) => `<span class="etiqueta etiqueta--cinza">${esc(p)}</span>`).join(' ');
   const passageiros = b.passageiros.length
-    ? b.passageiros.map((p) => `<li><a href="perfil.html?id=${p._id}">${esc(p.nome)}</a>${p.lugares > 1 ? ` (${p.lugares} lugares)` : ''}</li>`).join('')
-    : '<li class="suave">Ainda ninguém</li>';
+    ? b.passageiros
+        .map((p) => `<a class="avatar avatar--pequeno" href="perfil.html?id=${p._id}" title="${esc(p.nome)}">${iniciais(p.nome)}</a>`)
+        .join('')
+    : '<span class="suave">Ainda ninguém</span>';
+  const ocupados = b.lugaresTotal - b.lugaresLivres;
+  const media = (c.avaliacaoMedia || 0).toFixed(1).replace('.', ',');
 
   return `
     <section>
-      <div class="cartao">
-        <div class="linha linha--entre">
-          <span class="etiqueta">${dia(b.dataHora)}</span>
-          ${b.estado !== 'ativa' ? etiquetaEstado(b.estado) : ''}
-        </div>
+      <div class="linha linha--entre">
         <h1>${esc(b.origem.local)} → ${esc(b.destino.local)}</h1>
-        <div class="percurso">
-          <span class="percurso__hora">${hora(b.origem.hora || b.dataHora)}</span>
-          <span class="percurso__local">${esc(b.origem.local)} <small>${esc(b.origem.detalhe)}</small></span>
+        ${b.estado !== 'ativa' ? etiquetaEstado(b.estado) : `<span class="etiqueta">${dia(b.dataHora)}</span>`}
+      </div>
+
+      <a class="cartao condutor" href="perfil.html?id=${c._id}">
+        <span class="avatar avatar--medio">${iniciais(c.nome)}</span>
+        <span>
+          <strong class="condutor__nome">${esc(c.nome)}</strong>
+          <span class="suave"><img src="img/icon-estrela.svg" alt="" width="14" height="14"> ${media} · ${c.boleiasDadas || 0} boleias</span>
+          <span class="suave">${esc(c.curso)}${c.ano ? ` · ${c.ano}.º ano` : ''}</span>
+          ${c.emailVerificado ? '<span class="verificado">✓ Verificada com email IPVC</span>' : ''}
+        </span>
+      </a>
+
+      <div class="cartao">
+        <p class="suave">Percurso</p>
+        <ol class="trajeto">
+          <li class="trajeto__ponto">
+            <span class="trajeto__hora">${hora(b.origem.hora || b.dataHora)}</span>
+            <span><strong>${esc(b.origem.local)}</strong><br><span class="suave">${esc(b.origem.detalhe)}</span></span>
+          </li>
           ${paragens}
-          <span class="percurso__hora">${b.destino.hora ? hora(b.destino.hora) : ''}</span>
-          <span class="percurso__local">${esc(b.destino.local)} <small>${esc(b.destino.detalhe)}</small></span>
-        </div>
-        <div class="linha">
-          <span class="preco">${euros(b.preco)}</span><span class="suave">por pessoa</span>
-        </div>
+          <li class="trajeto__ponto trajeto__ponto--fim">
+            <span class="trajeto__hora">${b.destino.hora ? hora(b.destino.hora) : ''}</span>
+            <span><strong>${esc(b.destino.local)}</strong><br><span class="suave">${esc(b.destino.detalhe)}</span></span>
+          </li>
+        </ol>
       </div>
 
-      <div class="cartao">
-        <h2>Condutor</h2>
-        <a class="pessoa" href="perfil.html?id=${c._id}" style="text-decoration:none;color:inherit">
-          <span class="avatar">${iniciais(c.nome)}</span>
-          <span>
-            <strong>${esc(c.nome)}</strong> ${c.emailVerificado ? '<span class="etiqueta">verificado</span>' : ''}<br>
-            <span class="suave">${esc(c.curso)}${c.ano ? `, ${c.ano}.º ano` : ''} · <span class="estrelas">★</span> ${(c.avaliacaoMedia || 0).toFixed(1)} · ${c.boleiasDadas || 0} boleias</span>
-          </span>
-        </a>
-        ${b.viatura ? `<p><strong>Viatura:</strong> ${esc(b.viatura)}</p>` : ''}
-        ${preferencias ? `<p class="linha">${preferencias}</p>` : ''}
+      <div class="caixas-info">
+        <div class="caixa-info"><span class="suave">Lugares</span><strong>${b.lugaresLivres} de ${b.lugaresTotal} livres</strong></div>
+        <div class="caixa-info"><span class="suave">Contribuição</span><strong>${euros(b.preco)} / pessoa</strong></div>
+        <div class="caixa-info"><span class="suave">Viatura</span><strong>${esc(b.viatura) || '—'}</strong></div>
+        <div class="caixa-info"><span class="suave">Preferências</span><strong>${(b.preferencias || []).map(esc).join(', ') || '—'}</strong></div>
       </div>
 
-      <div class="cartao">
-        <h2>Passageiros</h2>
-        <p class="suave">${b.lugaresLivres} de ${b.lugaresTotal} lugares livres</p>
-        <ul>${passageiros}</ul>
+      <div class="linha linha--entre passageiros">
+        <h2>Passageiros (${ocupados} de ${b.lugaresTotal})</h2>
+        <div class="linha">${passageiros}</div>
       </div>
     </section>`;
 }

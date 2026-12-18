@@ -193,3 +193,6 @@ lista.addEventListener('click', async (e) => {
 
 valoresIniciais();
 carregarMinhas();
+
+// Tempo real: um pedido novo ou cancelado atualiza o número de pedidos pendentes
+socketApp?.on('boleia-atualizada', carregarMinhas);

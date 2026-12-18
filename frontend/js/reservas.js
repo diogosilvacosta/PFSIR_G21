@@ -73,3 +73,6 @@ lista.addEventListener('click', async (e) => {
 });
 
 carregar();
+
+// Tempo real: quando o condutor responde ou cancela, a lista atualiza sozinha
+socketApp?.on('boleia-atualizada', carregar);

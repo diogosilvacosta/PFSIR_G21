@@ -45,6 +45,7 @@ backend/
     ├── controllers/     ← lógica de cada rota
     ├── routes/          ← definição dos endpoints
     ├── middleware/      ← auth (valida o token JWT)
+    ├── realtime/        ← Socket.IO (chat e notificações)
     └── utils/           ← asyncHandler, recalcularMedia, token (JWT)
 ```
 
@@ -103,3 +104,41 @@ a partir das avaliações sempre que alguém é avaliado.
 
 Para testar os pedidos POST/PATCH, abre o `requests.http` no VS Code com a extensão
 **REST Client** e carrega em "Send Request" em cada pedido, por ordem.
+
+### Chat (ecrã 05)
+
+Cada boleia tem uma conversa entre o condutor e os passageiros com pedido pendente ou aceite.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/conversas` | As minhas conversas, com a última mensagem de cada |
+| GET | `/api/boleias/:id/mensagens?antes=<data>` | Últimas 50 mensagens (ou as 50 antes dessa data) |
+| POST | `/api/boleias/:id/mensagens` | Enviar (`{ "texto": "..." }`, até 1000 caracteres) |
+
+### Notificações
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/notificacoes` | As 30 mais recentes e quantas estão por ler |
+| PATCH | `/api/notificacoes/lidas` | Marcar todas como lidas |
+| PATCH | `/api/notificacoes/:id/lida` | Marcar uma como lida |
+
+São criadas sozinhas quando alguém pede lugar, quando o condutor aceita ou rejeita, quando
+uma reserva ou boleia é cancelada, quando a boleia termina (para avaliar) e em cada mensagem.
+Apagam-se ao fim de 30 dias.
+
+## Tempo real (Socket.IO)
+
+O Socket.IO corre no mesmo servidor e porta da API. O cliente liga-se com o mesmo token:
+
+```js
+const socket = io({ auth: { token } });
+```
+
+| Evento | Sentido | Para quê |
+|---|---|---|
+| `notificacao` | servidor → cliente | Notificação nova (vai para a sala `user:<id>`) |
+| `boleia-atualizada` | servidor → cliente | Algo mudou numa boleia minha (a página recarrega os dados) |
+| `entrar-boleia` / `sair-boleia` | cliente → servidor | Abrir/fechar o chat de uma boleia (só entra quem participa) |
+| `mensagem` | servidor → cliente | Mensagem nova na boleia aberta |
+| `a-escrever` | os dois | "Fulano está a escrever…" |

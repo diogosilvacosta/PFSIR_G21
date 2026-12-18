@@ -30,7 +30,7 @@ PFSIR_G21/
 - [x] Backend em Node.js/Express
 - [x] Frontend (HTML, CSS e JS, servido pelo Express)
 - [x] Autenticação e gestão de utilizadores (registo e login com JWT, passwords com bcrypt)
-- [ ] Comunicação em tempo real (WebSockets/Socket.IO)
+- [x] Comunicação em tempo real (Socket.IO: chat e notificações)
 - [ ] Deploy da aplicação
 - [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
 
@@ -54,7 +54,7 @@ Abrir `http://localhost:5000`. O guia para testar está em [`docs/guia-teste.md`
 | 02 | Página principal (pesquisa) | João Oliveira | feito |
 | 03 | Reservar boleia | João Oliveira | feito |
 | 04 | Oferecer boleia | Diogo Costa | feito |
-| 05 | Chat | Miguel Cunha | por fazer |
+| 05 | Chat | Miguel Cunha | feito |
 | 06 | Perfil e avaliações | Diogo Costa | feito |
 
 ## Fases do projeto

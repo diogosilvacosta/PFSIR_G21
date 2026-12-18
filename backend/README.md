@@ -32,12 +32,26 @@ Utilizadores de teste (a password de todos é `boleipvc123`):
 | Rui Costa | `rui@teste.ipvc.pt` | condutor |
 | Inês Ferreira | `ines@teste.ipvc.pt` | condutora |
 
+## Testes
+
+```bash
+cd backend
+npm test
+```
+
+63 testes automáticos (Jest + Supertest) a cobrir a API toda: registo e login, pesquisa, reservas
+(incluindo dois "aceitar" ao mesmo tempo para o último lugar), oferecer e gerir boleias, perfil,
+avaliações, chat, notificações e o Socket.IO. Cada ficheiro usa a sua própria base de dados em memória
+com os dados de teste, por isso não precisam do `.env` nem tocam no Atlas.
+Também correm sozinhos no GitHub em cada push e Pull Request (`.github/workflows/testes.yml`).
+
 ## Estrutura
 
 ```
 backend/
 ├── server.js            ← arranque do servidor
 ├── requests.http        ← pedidos de teste (extensão REST Client do VS Code)
+├── tests/               ← testes automáticos (npm test)
 └── src/
     ├── app.js           ← Express, middleware, rotas e tratamento de erros
     ├── config/          ← ligação ao MongoDB e dados de teste

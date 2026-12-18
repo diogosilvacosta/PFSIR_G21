@@ -32,6 +32,7 @@ PFSIR_G21/
 - [x] Autenticação e gestão de utilizadores (registo e login com JWT, passwords com bcrypt)
 - [x] Comunicação em tempo real (Socket.IO: chat e notificações)
 - [ ] Deploy da aplicação
+- [x] Testes automáticos da API (`npm test`, 63 testes, correm no GitHub Actions)
 - [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
 
 ## Como correr

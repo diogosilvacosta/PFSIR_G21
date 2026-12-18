@@ -1,17 +1,24 @@
-// ⚠️ TEMPORÁRIO — modelo mínimo de utilizador só para os ecrãs 02 e 03 funcionarem.
-//
-// O modelo User "a sério" (com password, JWT, etc.) é da parte da autenticação.
-// Quando esse estiver pronto, este ficheiro é substituído por ele. Para os ecrãs
-// de pesquisa e reserva continuarem a funcionar, o modelo final deve ter pelo
-// menos estes campos (ou avisem para eu ajustar os populate nos controllers):
-//   nome, email, curso, ano, emailVerificado, avaliacaoMedia, boleiasDadas
-// e, para o perfil e as avaliações (ecrã 06): bio, totalAvaliacoes
+// Modelo User: membro da comunidade IPVC (estudante, docente ou funcionário)
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+// Só emails do IPVC (ex.: aluno@ipvc.pt, nome@estg.ipvc.pt)
+const EMAIL_IPVC = /^[^\s@]+@([a-z0-9-]+\.)*ipvc\.pt$/i;
 
 const userSchema = new mongoose.Schema(
   {
-    nome: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    nome: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [EMAIL_IPVC, 'Usa o teu email do IPVC (termina em ipvc.pt)'],
+    },
+    // Nunca vem nas consultas, a não ser que se peça com .select('+password')
+    password: { type: String, required: true, minlength: 8, select: false },
+    tipo: { type: String, enum: ['estudante', 'docente', 'funcionario'], default: 'estudante' },
     curso: { type: String, trim: true },
     ano: { type: Number, min: 1, max: 5 },
     emailVerificado: { type: Boolean, default: false },
@@ -23,5 +30,25 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Guarda só o hash da password (nunca o texto), sempre que for criada ou alterada
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
+
+userSchema.methods.passwordCorreta = function (password) {
+  return bcrypt.compare(password, this.password);
+};
+
+// Ao converter para JSON (respostas da API) a password nunca sai, mesmo que tenha sido carregada
+userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.__v;
+    return ret;
+  },
+});
 
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

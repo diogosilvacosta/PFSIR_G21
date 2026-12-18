@@ -65,6 +65,12 @@ describe('Login', () => {
     expect(errada.body.error).toBe(naoExiste.body.error);
   });
 
+  test('conta antiga sem password dá 401 e não erro 500', async () => {
+    await User.collection.updateOne({ email: 'rui@teste.ipvc.pt' }, { $unset: { password: '' } });
+    const res = await request(app).post('/api/auth/login').send({ email: 'rui@teste.ipvc.pt', password: 'boleipvc123' });
+    expect(res.status).toBe(401);
+  });
+
   test('não aceita operadores do MongoDB no email (injeção)', async () => {
     const res = await request(app).post('/api/auth/login').send({ email: { $ne: null }, password: 'boleipvc123' });
     expect(res.status).toBe(400);

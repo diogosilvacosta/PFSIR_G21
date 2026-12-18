@@ -31,7 +31,7 @@ PFSIR_G21/
 - [x] Frontend (HTML, CSS e JS, servido pelo Express)
 - [x] Autenticação e gestão de utilizadores (registo e login com JWT, passwords com bcrypt)
 - [x] Comunicação em tempo real (Socket.IO: chat e notificações)
-- [ ] Deploy da aplicação
+- [x] Deploy da aplicação (Render + MongoDB Atlas)
 - [x] Testes automáticos da API (`npm test`, 63 testes, correm no GitHub Actions)
 - [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
 
@@ -77,5 +77,11 @@ Abrir `http://localhost:5000`. O guia para testar está em [`docs/guia-teste.md`
 
 ## Deploy
 
-- **Frontend:** a definir
-- **API:** a definir
+A app está online em **https://boleipvc.onrender.com** (frontend, API em `/api` e Socket.IO no mesmo endereço).
+
+- **Alojamento:** Render, plano gratuito, configurado no [`render.yaml`](render.yaml). No plano gratuito o servidor
+  adormece sem uso e o primeiro pedido pode demorar ~50 segundos.
+- **Base de dados:** MongoDB Atlas (cluster gratuito `BoleIPVC`).
+- **Segredos:** o `MONGO_URI` está só no painel do Render e o `JWT_SECRET` é gerado pelo Render; nenhum vai para o Git.
+- **Utilizadores de teste:** `diogo@teste.ipvc.pt`, `ana@teste.ipvc.pt`, `rui@teste.ipvc.pt`, `ines@teste.ipvc.pt` (password `boleipvc123`).
+- **Atualizar:** depois de juntar no `main`, no painel do Render carregar em *Manual Deploy → Deploy latest commit*.

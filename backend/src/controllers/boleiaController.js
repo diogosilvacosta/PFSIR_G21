@@ -15,7 +15,11 @@ const escapeRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // GET /api/boleias?origem=Famalicão&destino=ESTG&data=2026-12-14
 // Lista boleias ativas, futuras e com lugares livres, ordenadas pela hora.
 const listarBoleias = asyncHandler(async (req, res) => {
-  const { origem, destino, data } = req.query;
+  // Só aceita texto: ?origem[x]=1 chega como objeto e rebentava o escapeRegex (erro 500)
+  const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
+  const origem = texto(req.query.origem);
+  const destino = texto(req.query.destino);
+  const data = texto(req.query.data);
   const agora = new Date();
 
   const filtro = { estado: 'ativa', lugaresLivres: { $gt: 0 }, dataHora: { $gte: agora } };
@@ -62,7 +66,10 @@ const obterBoleia = asyncHandler(async (req, res) => {
 
   res.json({
     ...boleia.toObject(),
-    passageiros: aceites.map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
+    // Ignora reservas de utilizadores que já foram apagados (o populate devolve null)
+    passageiros: aceites
+      .filter((r) => r.passageiro)
+      .map((r) => ({ _id: r.passageiro._id, nome: r.passageiro.nome, lugares: r.lugares })),
     minhaReserva, // null se o utilizador ainda não reservou
     souCondutor: boleia.condutor._id.equals(req.user._id),
   });

@@ -77,6 +77,7 @@ function lateral(b) {
       <div class="cartao">
         <h2>Pedidos de reserva</h2>
         <div id="pedidos"><p class="suave">A carregar…</p></div>
+        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}">💬 Chat com os passageiros</a></p>
         <p><a href="oferecer.html">Gerir as minhas boleias</a></p>
       </div>`;
   }
@@ -89,6 +90,7 @@ function lateral(b) {
         <h2>A tua reserva</h2>
         <p>${etiquetaEstado(r.estado)} ${r.lugares} lugar${r.lugares > 1 ? 'es' : ''}</p>
         <p class="suave">${texto}</p>
+        <p><a class="botao botao--secundario" href="chat.html?boleia=${b._id}">💬 Falar com o condutor</a></p>
         <button class="botao botao--perigo" data-acao="cancelar" data-reserva="${r._id}">Cancelar reserva</button>
       </div>`;
   }
@@ -177,3 +179,8 @@ conteudo.addEventListener('submit', async (e) => {
 });
 
 carregar();
+
+// Tempo real: quando alguém pede lugar, aceita, rejeita ou cancela, a página atualiza sozinha
+socketApp?.on('boleia-atualizada', ({ boleia }) => {
+  if (boleia === id) carregar();
+});

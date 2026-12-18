@@ -6,6 +6,10 @@ const resultados = document.getElementById('resultados');
 const contagem = document.getElementById('contagem');
 const aviso = document.getElementById('aviso');
 
+// "Olá, Diogo" com o primeiro nome de quem tem sessão
+const primeiroNome = (lerSessao()?.user.nome || '').split(' ')[0];
+if (primeiroNome) document.getElementById('ola').textContent = `Olá, ${primeiroNome}`;
+
 let diaEscolhido = ''; // '' = todos, ou AAAA-MM-DD
 
 function marcarFiltro(botaoAtivo) {

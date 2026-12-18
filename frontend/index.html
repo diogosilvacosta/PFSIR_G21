@@ -10,32 +10,35 @@
   <header id="topo" class="topo"></header>
 
   <main>
-    <h1>Para onde vais?</h1>
+    <div class="saudacao">
+      <h1 id="ola">Olá!</h1>
+      <p class="suave">Para onde vais hoje?</p>
+    </div>
 
-    <form id="pesquisa" class="cartao" role="search">
-      <div class="campos campos--2">
-        <div class="campo">
-          <label for="origem">De</label>
-          <input id="origem" name="origem" placeholder="ex.: Famalicão" autocomplete="off">
-        </div>
-        <div class="campo">
-          <label for="destino">Para</label>
-          <input id="destino" name="destino" placeholder="ex.: ESTG" autocomplete="off">
-        </div>
+    <form id="pesquisa" class="cartao pesquisa" role="search">
+      <div class="pesquisa__campo pesquisa__campo--origem">
+        <label for="origem">De</label>
+        <input id="origem" name="origem" placeholder="ex.: Famalicão" autocomplete="off">
       </div>
-      <div class="linha linha--entre">
-        <div class="filtros" id="filtros" aria-label="Dia">
-          <button type="button" data-dia="" aria-pressed="true">Todos</button>
-          <button type="button" data-dia="hoje" aria-pressed="false">Hoje</button>
-          <button type="button" data-dia="amanha" aria-pressed="false">Amanhã</button>
-          <input type="date" id="data" aria-label="Escolher outro dia" style="width:auto">
-        </div>
-        <button class="botao" type="submit">Procurar</button>
+      <div class="pesquisa__campo pesquisa__campo--destino">
+        <label for="destino">Para</label>
+        <input id="destino" name="destino" placeholder="ex.: ESTG – Viana do Castelo" autocomplete="off">
       </div>
+      <button class="botao pesquisa__botao" type="submit">Procurar boleias</button>
     </form>
 
+    <div class="filtros" id="filtros" aria-label="Dia">
+      <button type="button" data-dia="" aria-pressed="true">Todos</button>
+      <button type="button" data-dia="hoje" aria-pressed="false">Hoje</button>
+      <button type="button" data-dia="amanha" aria-pressed="false">Amanhã</button>
+      <input type="date" id="data" aria-label="Escolher outro dia" class="filtros__data">
+    </div>
+
+    <div class="linha linha--entre">
+      <h2>Boleias disponíveis</h2>
+      <p id="contagem" class="suave"></p>
+    </div>
     <p id="aviso" class="aviso aviso--erro" hidden></p>
-    <p id="contagem" class="suave"></p>
     <div id="resultados" class="grelha grelha--2"></div>
   </main>
 

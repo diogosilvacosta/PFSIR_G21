@@ -90,6 +90,8 @@ const avaliacoesPendentes = asyncHandler(async (req, res) => {
 
   const pendentes = [];
   for (const boleia of boleias) {
+    // Condutor com a conta apagada: não há ninguém para avaliar nem para nos avaliar
+    if (!boleia.condutor) continue;
     const resumo = { _id: boleia._id, origem: boleia.origem.local, destino: boleia.destino.local, dataHora: boleia.dataHora };
 
     if (boleia.condutor._id.equals(eu)) {

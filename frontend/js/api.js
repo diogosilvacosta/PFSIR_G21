@@ -162,6 +162,7 @@ const PAGINAS = [
   { href: 'index.html', nome: 'Procurar' },
   { href: 'oferecer.html', nome: 'Oferecer' },
   { href: 'reservas.html', nome: 'As minhas reservas' },
+  { href: 'chat.html', nome: 'Mensagens' },
   { href: 'perfil.html', nome: 'Perfil' },
 ];
 
@@ -188,6 +189,15 @@ function montarTopo() {
       <a class="topo__marca" href="index.html">BoleIPVC</a>
       <nav class="topo__nav" aria-label="Navegação principal">${links}</nav>
       <div class="topo__utilizador">
+        <div class="sino">
+          <button type="button" class="sino__botao" id="sino" aria-expanded="false" aria-controls="sino-painel" aria-label="Notificações">
+            <span aria-hidden="true">🔔</span><span class="sino__contador" id="sino-contador" hidden>0</span>
+          </button>
+          <div class="sino__painel" id="sino-painel" hidden>
+            <div class="linha linha--entre"><strong>Notificações</strong><button type="button" class="ligacao" id="marcar-lidas">Marcar todas como lidas</button></div>
+            <ul class="sino__lista" id="sino-lista"></ul>
+          </div>
+        </div>
         <a class="topo__eu" href="perfil.html"><span class="avatar avatar--mini">${iniciais(sessao.user.nome)}</span>${esc(sessao.user.nome)}</a>
         <button type="button" class="topo__sair" id="sair">Sair</button>
       </div>

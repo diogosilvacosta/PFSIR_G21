@@ -23,6 +23,7 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/avaliacoes', require('./routes/avaliacaoRoutes'));
 app.use('/api/conversas', require('./routes/conversaRoutes'));
 app.use('/api/mobilidade', require('./routes/mobilidadeRoutes'));
+app.use('/api/feedback', require('./routes/feedbackRoutes'));
 app.use('/api/notificacoes', require('./routes/notificacaoRoutes'));
 
 // Rotas que não existem

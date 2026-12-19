@@ -1,30 +1,15 @@
 # Guia de teste - BoleIPVC
 
-Guia para quem vai testar o protótipo (avaliação por pares e utilizadores reais).
-Demora cerca de 10 minutos.
+Guia para quem vai testar o protótipo (avaliação por pares e teste com utilizadores).
+Demora cerca de **10 minutos** e não é preciso instalar nada.
 
-## Antes de começar
+## Onde e como entrar
 
-1. Instalar o [Node.js](https://nodejs.org) 18 ou mais recente.
-2. No terminal:
+- **App:** https://boleipvc.onrender.com
+- O servidor é gratuito e adormece quando não está a ser usado: a primeira página pode demorar até 1 minuto a abrir.
+- Funciona no computador e no telemóvel (no telemóvel a navegação fica em baixo).
 
-   ```bash
-   cd backend
-   npm install
-   cp .env.example .env      # no Windows: Copy-Item .env.example .env
-   ```
-
-3. No ficheiro `backend/.env`, pôr `USE_MEMORY_DB=true`.
-4. Arrancar com `npm run dev` e abrir `http://localhost:5000`.
-
-A base de dados é criada em memória com dados de teste: 4 utilizadores, boleias para hoje e
-para os próximos dias e algumas viagens já feitas com avaliações. Ao parar o servidor, tudo volta
-ao início.
-
-## Entrar e trocar de utilizador
-
-Entra-se em `login.html` com um dos utilizadores de teste (a password de todos é `boleipvc123`).
-Para trocar, carrega-se em **Sair** no canto superior direito e entra-se com outro.
+Contas de teste (a password de todas é **`boleipvc123`**):
 
 | Utilizador | Email | Papel nos dados de teste |
 |---|---|---|
@@ -33,46 +18,65 @@ Para trocar, carrega-se em **Sair** no canto superior direito e entra-se com out
 | Rui Costa | `rui@teste.ipvc.pt` | condutor Barcelos → ESTG hoje e amanhã |
 | Inês Ferreira | `ines@teste.ipvc.pt` | condutora Braga → ESTG depois de amanhã |
 
-Também se pode criar uma conta nova em **Cria uma**, com um email que termine em `ipvc.pt`.
+Também podem criar uma conta nova em **Criar conta com email IPVC** (o email tem de terminar em `ipvc.pt`).
 
-## Tarefas
+Para testar o tempo real (chat e notificações) usem **duas janelas**: uma normal e outra anónima,
+cada uma com um utilizador diferente.
 
-Para cada tarefa, anotar se conseguiu, quanto tempo demorou e o que foi confuso.
+## Percurso de teste
+
+Para cada tarefa, anotar se conseguiu sozinho, quanto tempo demorou e o que foi confuso.
 
 ### 1. Procurar uma boleia (como Diogo)
-- Procurar boleias **de Famalicão** para **amanhã**.
-- Abrir a boleia da Ana e ver quem é a condutora e quanto custa.
+- Entrar como `diogo@teste.ipvc.pt`.
+- Procurar boleias **de Famalicão** para **Amanhã**.
+- Abrir a boleia da Ana e ver quem é a condutora, o percurso e quanto custa.
 
-### 2. Pedir lugar (como Diogo)
-- Na boleia da Ana, pedir **1 lugar**.
-- Confirmar em **"As minhas reservas"** que o pedido está **pendente**.
+### 2. Pedir lugar e falar com a condutora (Diogo + Ana, duas janelas)
+- Na janela anónima, entrar como `ana@teste.ipvc.pt`.
+- Como Diogo, **pedir 1 lugar** na boleia da Ana. Na janela da Ana o **sino** acende-se logo.
+- Como Diogo, carregar em **Mensagem ao condutor** e escrever uma mensagem.
+  A mensagem aparece na hora no **chat** da Ana (e aparece "está a escrever…").
 
 ### 3. Aceitar o pedido (como Ana)
-- Mudar para a Ana. Em **"Oferecer"**, a boleia mostra **1 pedido**.
-- Abrir a boleia e **aceitar** o pedido do Diogo. Os lugares livres passam de 3 para 2.
+- Abrir a notificação do pedido e **aceitar**. Os lugares livres passam de 3 para 2
+  e o Diogo recebe a notificação de que foi aceite.
 
 ### 4. Oferecer uma boleia (como Rui)
-- Mudar para o Rui. Em **"Oferecer"**, publicar uma boleia **Viana → Porto** para sexta às 18h,
-  com 2 lugares a 5 €, "Não fumador".
-- Confirmar que aparece na pesquisa.
-- Editar a boleia e mudar o preço para 4,50 €.
+- Entrar como `rui@teste.ipvc.pt` e ir a **Oferecer**.
+- Publicar uma boleia **Viana → Porto** para sexta às 18h, com 2 lugares a 5 €, "Não fumador".
+- Confirmar que aparece na pesquisa e editar o preço para 4,50 €.
 
-### 5. Avaliar (como Diogo)
-- Mudar para o Diogo e abrir o **"Perfil"**.
-- Em **"Por avaliar"**, dar estrelas e um comentário à Ana (viagem de ontem).
-- Abrir o perfil da Ana (clicar no nome) e ver a avaliação.
+### 5. Ver o mapa de mobilidade (qualquer utilizador)
+- Na página inicial, carregar em **Ver mapa**.
+- Ver quais são os percursos mais procurados e de onde vêm mais pesquisas sem boleia.
 
-### 6. Editar o perfil (como qualquer utilizador)
-- Mudar o curso e escrever uma frase em **"Sobre mim"**.
+### 6. Avaliar (como Diogo)
+- No **Perfil**, em **Por avaliar**, dar estrelas e um comentário à Ana (viagem de ontem).
 
-## Perguntas no fim
+### 7. Dar feedback
+- Na página inicial, carregar em **Dar feedback** (ou abrir `/feedback.html`) e responder ao
+  questionário (2 minutos, anónimo). Os resultados agregados ficam em **Ver resultados**.
 
-1. De 1 a 5, quão fácil foi encontrar uma boleia?
-2. Confiarias num condutor só com a informação do perfil? O que falta?
-3. Que parte foi mais confusa?
-4. Usarias a BoleIPVC para ir para a escola? Porquê?
+## Funcionalidades implementadas
 
-## O que ainda não está feito
+| Ecrã | Funcionalidade |
+|---|---|
+| 01 Login e registo | Conta só com email do IPVC, password com hash (bcrypt), sessão com JWT |
+| 02 Início e pesquisa | Pesquisa por origem, destino e dia (Hoje, Amanhã, outra data) |
+| 03 Detalhe e reserva | Percurso, condutor verificado, pedir lugar, cancelar; o condutor aceita ou rejeita |
+| 04 Oferecer boleia | Publicar, editar, cancelar e marcar como feita; lista das minhas boleias com pedidos pendentes |
+| 05 Chat | Conversa por boleia entre condutor e passageiros, em tempo real (Socket.IO), "está a escrever…" |
+| 06 Perfil e avaliações | Perfil, estatísticas, editar perfil, avaliar depois da viagem, média por papel |
+| 07 Mapa de mobilidade | Percursos mais procurados, oferta existente e onde falta boleia (dados anónimos) |
+| Notificações | Sino com pedidos, respostas, cancelamentos e mensagens, em tempo real |
+| Feedback | Questionário anónimo e resultados agregados |
 
-- Registo e login com email do IPVC (ecrã 01)
-- Chat entre condutor e passageiros em tempo real (ecrã 05)
+## Limitações conhecidas
+
+- **Servidor gratuito:** adormece sem uso; o primeiro acesso pode demorar até 1 minuto.
+- **Email não é confirmado:** basta o email terminar em `ipvc.pt`; não é enviado email de confirmação nem há recuperação de password.
+- **Sem mapa interativo na oferta:** as localidades são texto livre; o mapa de mobilidade reconhece as localidades mais comuns do Minho, as restantes aparecem só na lista.
+- **Sem pagamentos:** a contribuição é combinada entre condutor e passageiros.
+- **Sem notificações fora da app:** só aparecem com a app aberta (não há email nem push no telemóvel).
+- **Viagem recorrente** (prevista no protótipo) ainda não existe: cada boleia é criada à parte.

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dar feedback · BoleIPVC</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topo" class="topo"></header>
+
+  <main>
+    <h1>A tua opinião sobre a BoleIPVC</h1>
+    <p class="suave">Demora 2 minutos e é anónimo: não guardamos quem respondeu. Ajuda-nos a melhorar a app.</p>
+
+    <div class="filtros" id="separadores">
+      <button type="button" data-ver="responder" aria-pressed="true">Responder</button>
+      <button type="button" data-ver="resultados" aria-pressed="false">Ver resultados</button>
+    </div>
+
+    <p id="aviso" class="aviso" hidden></p>
+
+    <form id="form-feedback" class="cartao questionario" novalidate>
+      <fieldset>
+        <legend>Em que contexto estás a testar?</legend>
+        <label class="opcao"><input type="radio" name="contexto" value="teste-utilizadores" checked> Sou utilizador (estudante, docente ou funcionário do IPVC)</label>
+        <label class="opcao"><input type="radio" name="contexto" value="avaliacao-pares"> Sou de outro grupo de SIR (avaliação por pares)</label>
+      </fieldset>
+
+      <div class="campos campos--2">
+        <div class="campo">
+          <label for="perfil">Sou</label>
+          <select id="perfil" name="perfil" required>
+            <option value="estudante">Estudante</option>
+            <option value="docente">Docente</option>
+            <option value="funcionario">Funcionário</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="frequencia">Com que frequência vais de carro ou à boleia para a escola?</label>
+          <select id="frequencia" name="frequencia" required>
+            <option value="diaria">Todos os dias</option>
+            <option value="semanal">Algumas vezes por semana</option>
+            <option value="ocasional">De vez em quando</option>
+            <option value="nunca">Nunca</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Que tarefas conseguiste fazer sozinho?</legend>
+        <label class="opcao"><input type="checkbox" name="tarefas" value="procurar"> Procurar uma boleia</label>
+        <label class="opcao"><input type="checkbox" name="tarefas" value="reservar"> Pedir lugar numa boleia</label>
+        <label class="opcao"><input type="checkbox" name="tarefas" value="oferecer"> Oferecer uma boleia</label>
+        <label class="opcao"><input type="checkbox" name="tarefas" value="chat"> Falar com o condutor/passageiro no chat</label>
+        <label class="opcao"><input type="checkbox" name="tarefas" value="mapa"> Ver o mapa de mobilidade</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>A app é fácil de usar? <span class="suave">(1 = muito difícil, 5 = muito fácil)</span></legend>
+        <div class="escala" data-nome="facilidade" data-min="1" data-max="5"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>A app resolve o problema de arranjar boleia para a escola? <span class="suave">(1 = nada, 5 = totalmente)</span></legend>
+        <div class="escala" data-nome="utilidade" data-min="1" data-max="5"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>De 0 a 10, recomendarias a app a um colega?</legend>
+        <div class="escala escala--larga" data-nome="recomendaria" data-min="0" data-max="10"></div>
+      </fieldset>
+
+      <div class="campo">
+        <label for="gostou">O que gostaste mais?</label>
+        <textarea id="gostou" name="gostou" maxlength="1000"></textarea>
+      </div>
+      <div class="campo">
+        <label for="dificuldades">Onde tiveste dificuldades ou te perdeste?</label>
+        <textarea id="dificuldades" name="dificuldades" maxlength="1000"></textarea>
+      </div>
+      <div class="campo">
+        <label for="sugestoes">O que mudavas ou acrescentavas?</label>
+        <textarea id="sugestoes" name="sugestoes" maxlength="1000"></textarea>
+      </div>
+
+      <button class="botao entrar__botao" type="submit">Enviar respostas</button>
+    </form>
+
+    <section id="resultados" hidden>
+      <div class="numeros-comunidade" id="numeros"></div>
+      <div class="grelha grelha--2">
+        <div class="cartao">
+          <h2>Tarefas concluídas</h2>
+          <ol class="ranking" id="tarefas"></ol>
+        </div>
+        <div class="cartao">
+          <h2>Quem respondeu</h2>
+          <ul class="lista" id="perfis"></ul>
+        </div>
+      </div>
+      <div class="grelha grelha--2" id="comentarios"></div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/tempo-real.js"></script>
+  <script src="js/feedback.js"></script>
+</body>
+</html>

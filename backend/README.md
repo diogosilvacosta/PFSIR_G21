@@ -39,9 +39,9 @@ cd backend
 npm test
 ```
 
-72 testes automáticos (Jest + Supertest) a cobrir a API toda: registo e login, pesquisa, reservas
+76 testes automáticos (Jest + Supertest) a cobrir a API toda: registo e login, pesquisa, reservas
 (incluindo dois "aceitar" ao mesmo tempo para o último lugar), oferecer e gerir boleias, perfil,
-avaliações, chat, notificações, mapa de mobilidade e o Socket.IO. Cada ficheiro usa a sua própria base de dados em memória
+avaliações, chat, notificações, mapa de mobilidade, feedback e o Socket.IO. Cada ficheiro usa a sua própria base de dados em memória
 com os dados de teste, por isso não precisam do `.env` nem tocam no Atlas.
 Também correm sozinhos no GitHub em cada push e Pull Request (`.github/workflows/testes.yml`).
 
@@ -150,6 +150,13 @@ Apagam-se ao fim de 30 dias.
 Cada pesquisa com origem ou destino é guardada **sem o utilizador** (modelo `Pesquisa`: origem, destino,
 dia e número de resultados) e apaga-se ao fim de 90 dias. As localidades são reconhecidas no texto livre
 das boleias (`src/utils/locais.js`), por isso "Famalicão – Estação CP" e "famalicao" contam como Famalicão.
+
+### Feedback (questionário de teste)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/feedback` | Resposta anónima (contexto, perfil, frequência, tarefas, facilidade 1-5, utilidade 1-5, recomendaria 0-10, comentários) |
+| GET | `/api/feedback/resumo?contexto=` | Médias, NPS, % de tarefas concluídas e comentários |
 
 ## Tempo real (Socket.IO)
 

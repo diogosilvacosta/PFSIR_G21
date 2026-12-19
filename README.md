@@ -32,7 +32,7 @@ PFSIR_G21/
 - [x] Autenticação e gestão de utilizadores (registo e login com JWT, passwords com bcrypt)
 - [x] Comunicação em tempo real (Socket.IO: chat e notificações)
 - [x] Deploy da aplicação (Render + MongoDB Atlas)
-- [x] Testes automáticos da API (`npm test`, 72 testes, correm no GitHub Actions)
+- [x] Testes automáticos da API (`npm test`, 76 testes, correm no GitHub Actions)
 - [x] Documentação no repositório (READMEs, `backend/requests.http`, `docs/guia-teste.md`)
 
 ## Como correr
@@ -45,7 +45,8 @@ cp .env.example .env   # no Windows: Copy-Item .env.example .env
 npm run dev
 ```
 
-Abrir `http://localhost:5000`. O guia para testar está em [`docs/guia-teste.md`](docs/guia-teste.md).
+Abrir `http://localhost:5000`. O guia para testar (com a versão online) está em [`docs/guia-teste.md`](docs/guia-teste.md)
+e a documentação de cada fase em [`docs/`](docs/README.md).
 
 ## Ecrãs
 

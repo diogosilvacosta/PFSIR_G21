@@ -16,6 +16,9 @@ services:
         value: 20
       - key: USE_MEMORY_DB
         value: "false"
+      # Cria boleias de demonstração para os próximos dias (para quem testa a app online)
+      - key: DADOS_DEMO
+        value: "true"
       # Connection string do Atlas: preenchida à mão no painel do Render (não vai para o Git)
       - key: MONGO_URI
         sync: false

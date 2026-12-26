@@ -1395,6 +1395,10 @@ legend {
   background: var(--estrela);
 }
 
+.notificacao__marca--sobreposta {
+  background: var(--aviso);
+}
+
 .verificado {
   display: inline-flex;
   align-items: center;

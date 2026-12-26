@@ -1,7 +1,7 @@
 // Rotas /api/boleias
 const express = require('express');
 const { protect } = require('../middleware/auth');
-const { listarBoleias, obterBoleia } = require('../controllers/boleiaController');
+const { listarBoleias, listarLocais, obterBoleia } = require('../controllers/boleiaController');
 const { criarReserva, listarReservasDaBoleia } = require('../controllers/reservaController');
 const {
   criarBoleia,
@@ -21,6 +21,7 @@ router.use(protect); // todas as rotas precisam de utilizador autenticado
 router.get('/', listarBoleias);
 router.post('/', criarBoleia);
 router.get('/minhas', minhasBoleias); // tem de vir antes de '/:id', senão "minhas" era tratado como id
+router.get('/locais', listarLocais); // sugestões para a pesquisa (também antes de '/:id')
 
 // Uma boleia
 router.get('/:id', obterBoleia);

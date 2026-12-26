@@ -13,7 +13,7 @@ let notificacoes = [];
 let porLer = 0;
 
 // Cada tipo de notificação tem uma bolinha de cor (em vez de emojis), definida no CSS
-const TIPOS = ['pedido', 'aceite', 'rejeitada', 'cancelada', 'boleia-cancelada', 'concluida', 'mensagem'];
+const TIPOS = ['pedido', 'aceite', 'rejeitada', 'cancelada', 'boleia-cancelada', 'concluida', 'mensagem', 'sobreposta'];
 const marca = (tipo) => `<span class="notificacao__marca notificacao__marca--${TIPOS.includes(tipo) ? tipo : 'outra'}" aria-hidden="true"></span>`;
 
 // "agora", "há 5 min", "há 2 h" ou a data

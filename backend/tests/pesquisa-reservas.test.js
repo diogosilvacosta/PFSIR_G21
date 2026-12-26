@@ -29,10 +29,36 @@ describe('Pesquisa', () => {
     expect(res.body[0].origem.local).toBe('Famalicão');
   });
 
+  test('encontra a localidade escrita sem acentos', async () => {
+    const p = pedido(await tokenDe('diogo'));
+    for (const escrito of ['famalicao', 'FAMALICAO', 'Famalicão', 'famalicão']) {
+      const res = await p.get(`/api/boleias?origem=${encodeURIComponent(escrito)}`);
+      expect(res.status).toBe(200);
+      expect(res.body.map((b) => b.origem.local)).toEqual(['Famalicão']);
+    }
+  });
+
+  test('encontra a localidade gravada sem acentos quando se escreve com eles', async () => {
+    const p = pedido(await tokenDe('diogo'));
+    const boleia = await boleiaDaAna();
+    boleia.origem.local = 'Valenca';
+    await boleia.save();
+    const res = await p.get(`/api/boleias?origem=${encodeURIComponent('Valença')}`);
+    expect(res.body.map((b) => b.origem.local)).toEqual(['Valenca']);
+  });
+
   test('caracteres especiais na pesquisa não rebentam a query', async () => {
     const res = await pedido(await tokenDe('diogo')).get('/api/boleias?origem=(%5B*');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
+  });
+
+  test('sugere as localidades das boleias ativas, por ordem alfabética e sem repetidos', async () => {
+    const res = await pedido(await tokenDe('diogo')).get('/api/boleias/locais');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(expect.arrayContaining(['Famalicão', 'Barcelos', 'Braga', 'ESTG - Viana do Castelo']));
+    expect(new Set(res.body).size).toBe(res.body.length);
+    expect(res.body).toEqual([...res.body].sort((a, b) => a.localeCompare(b, 'pt')));
   });
 
   test('data inválida dá 400', async () => {

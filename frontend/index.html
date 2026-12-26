@@ -18,12 +18,14 @@
     <form id="pesquisa" class="cartao pesquisa" role="search">
       <div class="pesquisa__campo pesquisa__campo--origem">
         <label for="origem">De</label>
-        <input id="origem" name="origem" placeholder="ex.: Famalicão" autocomplete="off">
+        <input id="origem" name="origem" placeholder="ex.: Famalicão" autocomplete="off" list="locais">
       </div>
       <div class="pesquisa__campo pesquisa__campo--destino">
         <label for="destino">Para</label>
-        <input id="destino" name="destino" placeholder="ex.: ESTG – Viana do Castelo" autocomplete="off">
+        <input id="destino" name="destino" placeholder="ex.: ESTG – Viana do Castelo" autocomplete="off" list="locais">
       </div>
+      <!-- Sugestões enquanto se escreve, com as localidades das boleias ativas -->
+      <datalist id="locais"></datalist>
       <button class="botao pesquisa__botao" type="submit">Procurar boleias</button>
     </form>
 

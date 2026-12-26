@@ -182,9 +182,26 @@ conteudo.addEventListener('submit', async (e) => {
   if (e.target.id !== 'form-reserva') return;
   e.preventDefault();
   const botao = e.target.querySelector('button');
+  const lugares = Number(e.target.lugares.value);
+  const pedir = (confirmar) =>
+    api(`/boleias/${id}/reservas`, { metodo: 'POST', corpo: confirmar ? { lugares, confirmar: true } : { lugares } });
   botao.disabled = true;
   try {
-    await api(`/boleias/${id}/reservas`, { metodo: 'POST', corpo: { lugares: Number(e.target.lugares.value) } });
+    try {
+      await pedir(false);
+    } catch (erro) {
+      // Já há um pedido para a mesma hora: só avança se o passageiro confirmar
+      if (erro.dados?.codigo !== 'PEDIDO_SOBREPOSTO') throw erro;
+      const continuar = confirm(
+        `${erro.message}\n\nNão dá para fazer as duas viagens. Queres pedir lugar nesta boleia na mesma?\n` +
+          'Se um dos pedidos for aceite, cancela o outro em "Reservas" para libertar o lugar.'
+      );
+      if (!continuar) {
+        botao.disabled = false;
+        return;
+      }
+      await pedir(true);
+    }
     mostrarAviso(aviso, 'Pedido enviado! Vais ver aqui quando o condutor responder.');
     await carregar();
   } catch (erro) {

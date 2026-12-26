@@ -34,10 +34,33 @@ function mostrar() {
     : `<p class="vazio">${grupo === 'proximas' ? 'Não tens viagens marcadas. <a href="index.html">Procura uma boleia</a>.' : 'Ainda não tens histórico.'}</p>`;
 }
 
+// Da partida à chegada (sem hora de chegada conta 1 hora), como no servidor
+function intervalo(b) {
+  const inicio = new Date(b.dataHora).getTime();
+  const chegada = b.destino?.hora ? new Date(b.destino.hora).getTime() : NaN;
+  return [inicio, chegada > inicio ? chegada : inicio + 60 * 60 * 1000];
+}
+
+// Outra viagem próxima do utilizador que se sobrepõe a esta
+function temSobreposicao(r) {
+  if (!eProxima(r)) return false;
+  const [a1, a2] = intervalo(r.boleia);
+  return reservas.some((o) => {
+    if (o === r || !eProxima(o)) return false;
+    const [b1, b2] = intervalo(o.boleia);
+    return a1 < b2 && b1 < a2;
+  });
+}
+
 function cartao(r) {
   const b = r.boleia;
   if (!b) return '';
   const podeCancelar = eProxima(r);
+  const sobreposta = temSobreposicao(r)
+    ? `<p class="suave"><span class="etiqueta etiqueta--aviso">Horário sobreposto</span> Tens outra viagem à mesma hora. ${
+        r.estado === 'pendente' ? 'Se já tens lugar na outra, cancela este pedido.' : ''
+      }</p>`
+    : '';
   return `
     <div class="cartao">
       <div class="linha linha--entre">
@@ -46,6 +69,7 @@ function cartao(r) {
       </div>
       <h2 style="margin-top:.5rem"><a href="boleia.html?id=${b._id}">${esc(b.origem.local)} → ${esc(b.destino.local)}</a></h2>
       <p class="suave">Condutor: ${esc(b.condutor?.nome)} · ${r.lugares} lugar${r.lugares > 1 ? 'es' : ''} · ${euros(b.preco * r.lugares)}</p>
+      ${sobreposta}
       ${podeCancelar ? `<button class="botao botao--perigo botao--pequeno" data-reserva="${r._id}">Cancelar reserva</button>` : ''}
     </div>`;
 }

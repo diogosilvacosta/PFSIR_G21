@@ -7,7 +7,7 @@ const notificacaoSchema = new mongoose.Schema(
     destinatario: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     tipo: {
       type: String,
-      enum: ['pedido', 'aceite', 'rejeitada', 'cancelada', 'boleia-cancelada', 'concluida', 'mensagem'],
+      enum: ['pedido', 'aceite', 'rejeitada', 'cancelada', 'boleia-cancelada', 'concluida', 'mensagem', 'sobreposta'],
       required: true,
     },
     texto: { type: String, required: true, maxlength: 300 },

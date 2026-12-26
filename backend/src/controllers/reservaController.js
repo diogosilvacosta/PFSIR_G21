@@ -5,9 +5,12 @@ const Reserva = require('../models/Reserva');
 require('../models/User'); // regista o modelo User para o populate('condutor') funcionar
 const asyncHandler = require('../utils/asyncHandler');
 const { notificar, descreverBoleia } = require('../utils/notificar');
+const { viagensSobrepostas } = require('../utils/horarios');
 
-// POST /api/boleias/:id/reservas   body: { lugares: 1 }
+// POST /api/boleias/:id/reservas   body: { lugares: 1, confirmar?: true }
 // O passageiro pede lugar. Fica "pendente" até o condutor aceitar.
+// Se já tiver outro pedido para um horário sobreposto, recebe um aviso (409) e só avança
+// se confirmar. Se nessa hora for ele o condutor de outra boleia, não pode pedir lugar.
 const criarReserva = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const lugares = Number(req.body.lugares ?? 1);
@@ -26,6 +29,28 @@ const criarReserva = asyncHandler(async (req, res) => {
   }
   if (boleia.lugaresLivres < lugares) {
     return res.status(409).json({ error: 'Não há lugares livres suficientes' });
+  }
+
+  const sobrepostas = await viagensSobrepostas(req.user._id, boleia);
+  const comoCondutor = sobrepostas.find((s) => s.papel === 'condutor');
+  if (comoCondutor) {
+    return res.status(409).json({
+      error: `À mesma hora és tu o condutor da boleia ${descreverBoleia(comoCondutor.boleia)}.`,
+      codigo: 'CONDUTOR_A_MESMA_HORA',
+    });
+  }
+  if (sobrepostas.length && req.body.confirmar !== true) {
+    const lista = sobrepostas.map((s) => descreverBoleia(s.boleia)).join('; ');
+    return res.status(409).json({
+      error: `Já tens um pedido para um horário sobreposto: ${lista}.`,
+      codigo: 'PEDIDO_SOBREPOSTO',
+      sobrepostas: sobrepostas.map((s) => ({
+        boleia: s.boleia._id,
+        reserva: s.reserva._id,
+        estado: s.reserva.estado,
+        descricao: descreverBoleia(s.boleia),
+      })),
+    });
   }
 
   // Se já tiver uma reserva ativa, o índice único dá erro 11000 (tratado no app.js → 409)
@@ -123,6 +148,22 @@ const aceitarReserva = asyncHandler(async (req, res) => {
     link: `boleia.html?id=${boleia._id}`,
     boleia: boleia._id,
   });
+
+  // Se o passageiro ainda tiver pedidos pendentes à mesma hora, sugere cancelá-los,
+  // para não ficar um lugar ocupado noutra boleia por alguém que não vai aparecer.
+  const pendentes = (await viagensSobrepostas(atualizada.passageiro, boleia)).filter(
+    (s) => s.papel === 'passageiro' && s.reserva.estado === 'pendente'
+  );
+  if (pendentes.length) {
+    await notificar(atualizada.passageiro, {
+      tipo: 'sobreposta',
+      texto: `Ainda tens ${pendentes.length === 1 ? 'um pedido pendente' : `${pendentes.length} pedidos pendentes`} à mesma hora (${pendentes
+        .map((s) => descreverBoleia(s.boleia))
+        .join('; ')}). Cancela-${pendentes.length === 1 ? 'o' : 'os'} para libertar o lugar.`,
+      link: 'reservas.html',
+      boleia: boleia._id,
+    });
+  }
 
   res.json({ reserva: atualizada, lugaresLivres: boleia.lugaresLivres });
 });

@@ -58,6 +58,21 @@ const listarBoleias = asyncHandler(async (req, res) => {
   res.json(boleias);
 });
 
+// GET /api/boleias/locais
+// Localidades das boleias ativas e futuras, para sugerir enquanto se escreve na pesquisa.
+const listarLocais = asyncHandler(async (req, res) => {
+  const filtro = { estado: 'ativa', dataHora: { $gte: new Date() } };
+  const [origens, destinos] = await Promise.all([
+    Boleia.distinct('origem.local', filtro),
+    Boleia.distinct('destino.local', filtro),
+  ]);
+  const locais = [...new Set([...origens, ...destinos])]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'pt'))
+    .slice(0, 100);
+  res.json(locais);
+});
+
 // GET /api/boleias/:id
 // Detalhe de uma boleia + lista de passageiros aceites + a reserva do utilizador atual (se tiver)
 const obterBoleia = asyncHandler(async (req, res) => {
@@ -86,4 +101,4 @@ const obterBoleia = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { listarBoleias, obterBoleia };
+module.exports = { listarBoleias, listarLocais, obterBoleia };

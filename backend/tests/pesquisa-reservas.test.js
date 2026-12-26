@@ -53,6 +53,14 @@ describe('Pesquisa', () => {
     expect(res.body).toEqual([]);
   });
 
+  test('sugere as localidades das boleias ativas, por ordem alfabética e sem repetidos', async () => {
+    const res = await pedido(await tokenDe('diogo')).get('/api/boleias/locais');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(expect.arrayContaining(['Famalicão', 'Barcelos', 'Braga', 'ESTG - Viana do Castelo']));
+    expect(new Set(res.body).size).toBe(res.body.length);
+    expect(res.body).toEqual([...res.body].sort((a, b) => a.localeCompare(b, 'pt')));
+  });
+
   test('data inválida dá 400', async () => {
     const res = await pedido(await tokenDe('diogo')).get('/api/boleias?data=2026-13-45');
     expect(res.status).toBe(400);

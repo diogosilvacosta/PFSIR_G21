@@ -61,4 +61,16 @@ async function procurar() {
   }
 }
 
+// Sugestões de localidades nos campos "De" e "Para" (se falhar, a pesquisa funciona na mesma)
+async function carregarLocais() {
+  try {
+    const locais = await api('/boleias/locais');
+    const lista = document.getElementById('locais');
+    lista.innerHTML = locais.map((l) => `<option value="${esc(l)}"></option>`).join('');
+  } catch {
+    // sem sugestões
+  }
+}
+
 procurar();
+carregarLocais();

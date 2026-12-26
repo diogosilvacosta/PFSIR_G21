@@ -5,13 +5,10 @@ const Reserva = require('../models/Reserva');
 const Pesquisa = require('../models/Pesquisa');
 require('../models/User'); // regista o modelo User para o populate('condutor') funcionar
 const asyncHandler = require('../utils/asyncHandler');
+const { padraoSemAcentos } = require('../utils/texto');
 
 // Campos do condutor que os cartões precisam (nada de email/password)
 const CAMPOS_CONDUTOR = 'nome curso ano avaliacaoMedia boleiasDadas emailVerificado';
-
-// Escapa caracteres especiais para usar texto do utilizador numa RegExp
-// (sem isto, alguém que escreva "(" na pesquisa rebentava a query)
-const escapeRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // GET /api/boleias?origem=Famalicão&destino=ESTG&data=2026-12-14
 // Lista boleias ativas, futuras e com lugares livres, ordenadas pela hora.
@@ -25,9 +22,10 @@ const listarBoleias = asyncHandler(async (req, res) => {
 
   const filtro = { estado: 'ativa', lugaresLivres: { $gt: 0 }, dataHora: { $gte: agora } };
 
-  // Pesquisa parcial e sem distinguir maiúsculas: "fama" encontra "Famalicão"
-  if (origem) filtro['origem.local'] = { $regex: escapeRegex(origem), $options: 'i' };
-  if (destino) filtro['destino.local'] = { $regex: escapeRegex(destino), $options: 'i' };
+  // Pesquisa parcial, sem distinguir maiúsculas nem acentos:
+  // "fama" e "famalicao" encontram "Famalicão"
+  if (origem) filtro['origem.local'] = { $regex: padraoSemAcentos(origem), $options: 'i' };
+  if (destino) filtro['destino.local'] = { $regex: padraoSemAcentos(destino), $options: 'i' };
 
   // Filtro por dia (formato AAAA-MM-DD): do início ao fim desse dia
   if (data) {

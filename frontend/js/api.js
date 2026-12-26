@@ -78,7 +78,13 @@ async function api(caminho, { metodo = 'GET', corpo } = {}) {
     }
     irParaLogin();
   }
-  if (!resposta.ok) throw new Error(dados.error || `Erro ${resposta.status}`);
+  if (!resposta.ok) {
+    // Guarda também o estado e a resposta, para casos como o aviso de horário sobreposto
+    const erro = new Error(dados.error || `Erro ${resposta.status}`);
+    erro.status = resposta.status;
+    erro.dados = dados;
+    throw erro;
+  }
   return dados;
 }
 
